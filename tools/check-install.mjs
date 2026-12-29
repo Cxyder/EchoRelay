@@ -29,6 +29,9 @@ try {
   const report = await session.send('Page.getAppManifest');
   assert.equal(report.url, manifestId + 'manifest.webmanifest');
   assert.deepEqual(report.errors.filter(entry => entry.critical), []);
+  const identity = await session.send('Page.getAppId');
+  console.log('Resolved install identity', identity);
+  assert.equal(identity.appId, manifestId);
   const eligibility = await session.send('Page.getInstallabilityErrors');
   console.log('Chrome installation checks', eligibility.installabilityErrors);
   await session.send('PWA.install', {manifestId,installUrlOrBundleUrl:manifestId});

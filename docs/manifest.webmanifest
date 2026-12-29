@@ -3,7 +3,6 @@
   "short_name": "EchoRelay",
   "description": "Orologio, timer visivo e prova dello schermo su un dispositivo touch.",
   "lang": "it",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

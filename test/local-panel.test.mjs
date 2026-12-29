@@ -53,7 +53,10 @@ const dimensions = path => {
 
 test('the web app stays relative to its own directory, including in a fork', () => {
   const manifest = json('manifest.webmanifest');
-  assert.deepEqual([manifest.id, manifest.scope, manifest.start_url], ['./','./','./']);
+  // A relative id resolves at the origin root. Without one, the default is
+  // the resolved start_url, including the project path on a shared Pages host.
+  assert.equal(manifest.id, undefined);
+  assert.deepEqual([manifest.scope, manifest.start_url], ['./','./']);
   assert.equal(manifest.display, 'standalone');
   assert.deepEqual(manifest.icons.map(icon => dimensions(icon.src)), ['192x192', '512x512']);
   for (const icon of manifest.icons) assert.equal(icon.sizes, dimensions(icon.src));
