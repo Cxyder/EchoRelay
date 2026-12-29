@@ -30,3 +30,7 @@ strong { color: #fffaef; }
   button, .action { padding: .8em; }
   figure { max-width: 225px; }
 }
+#manual, #result { overflow-wrap: anywhere; }
+@media (max-width: 375px) {
+  .actions button, .actions .action { flex: 1 0 100%; text-align: center; }
+}

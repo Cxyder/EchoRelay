@@ -61,6 +61,20 @@ export async function sample(browser, url, width, height, mode = 'normal') {
       mock(document,'fullscreenEnabled',false);
       Object.defineProperty(window, 'localStorage', { get() {throw new DOMException('Denied','SecurityError');} });
     }
+    if (test === 'supported') {
+      mock(navigator,'install',async () => ({}));
+      mock(navigator,'wakeLock',{request:async type => {
+        if (type !== 'screen') throw Error('Unexpected lock type');
+        const lock = new EventTarget();
+        lock.released = false;
+        lock.release = async () => {
+          lock.released = true;
+          lock.dispatchEvent(new Event('release'));
+        };
+        window.testLock = lock;
+        return lock;
+      }});
+    }
     if (test === 'decline') {
       mock(navigator,'install',async () => {throw new DOMException('Dismissed','AbortError');});
       mock(navigator,'wakeLock',{request:async () => {throw new DOMException('Denied','NotAllowedError');}});

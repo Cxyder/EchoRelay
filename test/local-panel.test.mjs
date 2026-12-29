@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { widgetFiles } from '../docs/widget/files.js';
 import { start, observe, readTrial, readState, duration, TARGET } from '../docs/app/state.js';
 
 const at = Date.parse('2026-03-03T13:00:00Z');
@@ -80,4 +81,21 @@ test('the Alexa widget has an Italian package, one opt-in link and no skill call
   assert.equal(launch.when, '$' + '{environment.allowOpenURL}');
   assert.equal(launch.onPress.onFail.type, 'SetValue');
   assert.equal(content.split('https://').length, 2);
+});
+
+test('widget exports use the current HTTPS project, never a query parameter or another host', () => {
+  const doc = readFileSync('docs/widget/EchoRelay.json','utf8');
+  const meta = readFileSync('docs/widget/manifest.json','utf8');
+  const base = 'https://example.org/a/Project/';
+  const files = widgetFiles(doc, meta, base + 'widget/?to=https://example.com/#test');
+  assert.equal(files.target, base);
+  const items = JSON.parse(files.source).mainTemplate.items[0].item.items;
+  assert.equal(items.find(i => i.onPress?.type === 'OpenURL').onPress.source, base);
+  assert.ok(items.some(i => i.text === 'example.org/a/Project/'));
+  const info = JSON.parse(files.metadata).publishingInformation.locales['it-IT'][0].metadata;
+  assert.equal(info.iconUri, base + 'images/widget-icon.png');
+  assert.equal(info.previews[0], base + 'images/widget-preview.png');
+  assert.equal(widgetFiles(doc,meta,'https://cxyder.github.io/EchoRelay/widget/').source,doc);
+  assert.equal(widgetFiles(doc,meta,'http://127.0.0.1:8080/widget/').custom,false);
+  assert.throws(() => widgetFiles(doc, meta, 'https://user@example.com/test/widget/'));
 });

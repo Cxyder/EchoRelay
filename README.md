@@ -27,6 +27,8 @@ The [widget page](https://cxyder.github.io/EchoRelay/widget/) provides the APL d
 
 Publish the contents of `docs/` as a static HTTPS site. A public GitHub fork can use **Settings → Pages → Deploy from a branch → main → /docs**. Use the exact URL GitHub supplies, including its case and trailing slash. The app manifest, service worker and cache are scoped to that directory. No build step or npm installation is required to serve it.
 
+On your own HTTPS deployment, open the panel’s widget guide to download a copy that points to **your** deployment. The guide derives the link and image addresses from its directory. The raw JSON in the repository and the preview screenshot show the original site. Use the generated files for your copy.
+
 GitHub Pages serves the files. The panel sends no telemetry, audio or trial records. Browser storage can contain an activation flag, the timer deadline, trial times and a reason for stopping. Sites on the same origin can share browser storage. **Impostazioni → Rimuovi dati locali** removes only this panel’s saved state, file cache and service worker. Remove an installed web app or Alexa widget separately using the device controls.
 
 ## Optional voice experiments

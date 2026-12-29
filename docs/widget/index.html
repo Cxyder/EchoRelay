@@ -9,7 +9,7 @@
   <title>EchoRelay · Widget per Echo Show</title>
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./guide.css">
-  <script defer src="./guide.js"></script>
+  <script type="module" src="./guide.js"></script>
 </head>
 <body>
   <main>
@@ -21,7 +21,7 @@
         <p>Apri la console Amazon da un altro browser con lo stesso account dell’Echo. Non devi installare programmi sul PC.</p>
         <div class="actions">
           <button id="copy" hidden>Copia widget</button>
-          <a class="action" download="EchoRelay.json" href="./EchoRelay.json">Scarica JSON</a>
+          <a class="action" id="document-file" download="EchoRelay.json" href="./EchoRelay.json">Scarica JSON</a>
         </div>
         <p id="result" role="status">Il file contiene il codice del widget. L’installazione passa da Amazon.</p>
         <textarea id="plain" aria-label="Codice del widget da copiare" rows="5" readonly hidden></textarea>
@@ -38,14 +38,14 @@
         <li>Apri <a href="https://developer.amazon.com/alexa/console/ask/displays/widget/" target="_blank" rel="noopener noreferrer">l’editor di widget Amazon</a>. Se te lo chiede, accedi all’account collegato all’Echo e completa la registrazione come sviluppatore.</li>
         <li>Usa <strong>Upload</strong> con il file scaricato, oppure crea un documento vuoto e sostituisci tutto il JSON del documento APL con il codice copiato.</li>
         <li>Scegli <strong>Preview</strong>, seleziona il tuo Show e premi <strong>Send to Device</strong>. Se non è in elenco, controlla account e disponibilità del widget sul tuo dispositivo. L’anteprima è temporanea.</li>
-        <li>Sullo Show tocca <strong>Avvia 5 minuti</strong>. Se compare <strong>Apri EchoRelay</strong>, toccalo e controlla che si apra il pannello. Se manca o non funziona, digita <strong>cxyder.github.io/echorelay</strong> in Silk.</li>
+        <li>Sullo Show tocca <strong>Avvia 5 minuti</strong>. Se compare <strong>Apri EchoRelay</strong>, toccalo e controlla che si apra il pannello. Se manca o non funziona, digita <strong id="manual">cxyder.github.io/echorelay</strong> in Silk.</li>
       </ol>
       <h2>Per aggiungerlo alla Home</h2>
       <p>Amazon richiede una skill associata. Il widget è sperimentale e non è pubblicato nella galleria. La pagina web funziona anche senza skill.</p>
       <ol>
         <li>Nella <a href="https://developer.amazon.com/alexa/console/ask" target="_blank" rel="noopener noreferrer">console Alexa</a> usa una skill <strong>Custom</strong> di sviluppo in italiano con un modello di interazione valido. Se ne crei una, scegli il modello vuoto e il tuo hosting. Il solo widget non invia comandi a un server.</li>
         <li>In <strong>Build → Interfaces</strong> attiva Alexa Presentation Language, Data Store Packages, Data Store e l’estensione Data Store. Salva e scegli <strong>Build Model</strong>.</li>
-        <li>In <strong>Multimodal Responses → Widget → Create Widget</strong> carica il file e salva come <strong>EchoRelay</strong>. L’editor genera il pacchetto. Per i metadati in italiano usa il <a href="./manifest.json">manifest di esempio</a>. Ricostruisci il modello dopo il salvataggio.</li>
+        <li>In <strong>Multimodal Responses → Widget → Create Widget</strong> carica il file e salva come <strong>EchoRelay</strong>. L’editor genera il pacchetto. Per i metadati in italiano usa il <a id="metadata" href="./manifest.json">manifest di esempio</a>. Ricostruisci il modello dopo il salvataggio.</li>
         <li>Nell’editor scegli <strong>Install</strong>, seleziona il dispositivo e premi <strong>Send to Device</strong>. Cerca EchoRelay nei collegamenti dei widget della Home. Il sistema può chiudere il pannello e azzerare il timer.</li>
       </ol>
       <p>Se Amazon richiede un endpoint prima di procedere, fermati all’anteprima. GitHub Pages serve file statici e non riceve richieste vocali della skill. L’installazione sul tuo modello dipende dalle opzioni disponibili nell’account.</p>

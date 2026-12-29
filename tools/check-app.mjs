@@ -100,6 +100,26 @@ async function graceful() {
   await declined.wait('awake-info','rifiutato');
   await declined.close();
 
+  const supported = await open(320,568,'supported');
+  await fits(supported.page);
+  await supported.tap('offer');
+  await supported.wait('install-info','Installazione confermata');
+  await supported.tap('wake');
+  await supported.wait('awake-info','Richiesta accettata');
+  assert.equal(await supported.page.locator('#wake').getAttribute('aria-pressed'),'true');
+  await supported.page.evaluate(() => window.testLock.release());
+  await supported.wait('awake-info','rilasciato');
+  assert.equal(await supported.page.locator('#wake').getAttribute('aria-pressed'),'false');
+  await supported.tap('wake');
+  await supported.tap('wake');
+  await supported.wait('awake-info','gestito dal dispositivo');
+  await supported.tap('close');
+  await supported.tap('full');
+  await supported.page.waitForFunction(() => Boolean(document.fullscreenElement));
+  await supported.tap('full');
+  await supported.page.waitForFunction(() => !document.fullscreenElement);
+  await supported.close();
+
   const offer = await open(960,600,'offer');
   await offer.page.evaluate(() => {
     const event = new Event('beforeinstallprompt', {cancelable:true});

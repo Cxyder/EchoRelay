@@ -39,6 +39,10 @@ Apri [la guida al widget](https://cxyder.github.io/EchoRelay/widget/). Puoi copi
 
 Il widget mostra l’ora e ha il suo timer visivo da cinque minuti. L’esecuzione di questi due comandi non richiede un server personale. Se il dispositivo permette l’apertura di URL, mostra anche **Apri EchoRelay**. La Home resta quella di Amazon. Nessuna di queste funzioni abilita il microfono, cambia assistente o trasferisce il contesto di Dot o Muse.
 
+## Se pubblichi una tua copia
+
+Su un fork pubblico attiva GitHub Pages da **Settings → Pages → Deploy from a branch → main → /docs**. Apri l’indirizzo HTTPS esatto fornito da GitHub e scegli **Impostazioni → Aggiungi il widget Alexa**. La guida adatta i file del widget al tuo indirizzo. I JSON grezzi della repository e l’immagine di anteprima mostrano il sito originale. Per le varianti di maiuscole e minuscole serve anche il controllo del dominio principale.
+
 ## Esperimenti vocali facoltativi
 
 Il pannello e il widget si possono usare senza il servizio vocale qui sotto. Il test del microfono è separato. Le sezioni da 2 a 7 riguardano il laboratorio con un host Linux. Puoi saltarle se vuoi solo il pannello.
