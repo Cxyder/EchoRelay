@@ -1,6 +1,6 @@
 # Provare EchoRelay in italiano
 
-[Apri il test in Silk](https://cxyder.github.io/EchoRelay/) · [Modello per Alexa](../skill/it-IT.json) · [Come funziona la correzione](CONTESTO.it.md) · [Come leggere il registro](EVIDENCE.md)
+[Apri il test in Silk](https://cxyder.github.io/EchoRelay/?v=2) · [Modello per Alexa](../skill/it-IT.json) · [Come funziona la correzione](CONTESTO.it.md) · [Come leggere il registro](EVIDENCE.md)
 
 **Parti dal test del microfono.** Bastano l’Echo e quattro secondi. Poi puoi scegliere se provare il modello locale con testo digitato o collegare una skill di sviluppo. Le tre prove sono indipendenti.
 
@@ -14,7 +14,7 @@ EchoRelay è un prototipo diagnostico. La skill legge un codice di controllo e p
 
 ## 1. Controlla il microfono senza server
 
-1. Sull’Echo Show di’ **«Alexa, apri Silk»**. Inserisci `https://cxyder.github.io/EchoRelay/` nella barra degli indirizzi. Controlla di aver aperto la pagina sull’Echo, perché la prova misura il dispositivo che la esegue.
+1. Sull’Echo Show di’ **«Alexa, apri Silk»**. Digita `cxyder.github.io/echorelay` nella barra degli indirizzi. Le maiuscole e le minuscole del nome del progetto portano alla stessa pagina. Se vedi una copia precedente, apri [il test v2](https://cxyder.github.io/EchoRelay/?v=2) e verifica la dicitura **Test microfono · v2**. Controlla di aver aperto la pagina sull’Echo, perché la prova misura il dispositivo che la esegue.
 2. Lascia libero il microfono, tocca **Avvia il test** e consenti l’accesso se richiesto. Conta da uno a quattro.
 3. Leggi la dicitura sopra il titolo. Ripeti in silenzio per vedere se il rumore di fondo basta a far scattare il test.
 
@@ -27,9 +27,22 @@ EchoRelay è un prototipo diagnostico. La skill legge un codice di controllo e p
 | Solo accesso | È arrivata una traccia, ma Web Audio non ne ha misurato i campioni. |
 | Bloccato | Permesso negato dal sito, dal browser o dal sistema. Controlla i permessi di Silk, se disponibili. |
 | API assente / Assente | Il browser non offre la richiesta di accesso oppure non trova un ingresso audio utilizzabile. |
+| Occupato | Il browser non riesce a leggere l’ingresso. Termina eventuali chiamate o altre prove audio e ripeti. |
 | Contesto / Attesa / Interrotto / Errore | Apri direttamente l’indirizzo HTTPS, lascia la pagina in primo piano e ripeti. |
 
 Il test chiede solo l’audio e misura il livello in memoria. Ferma le tracce alla fine, all’interruzione e quando la pagina viene nascosta. Non registra file, non invia campioni e non trascrive. GitHub serve i file della pagina. Un segnale può provenire da rumori anche senza voce. Il test non dimostra l’ascolto continuo, il riconoscimento di una parola di attivazione o il funzionamento in background.
+
+### Se hai accettato il microfono ma Silk lo nega
+
+Un consenso nella finestra del browser e l’apertura di una traccia audio sono due passaggi distinti. Tocca **Avvia il test** una volta e attendi l’esito. **Interrompi** ferma la prova corrente. Non devi toccarlo per concludere i quattro secondi.
+
+1. Controlla che il tasto fisico del microfono non sia su muto. La fotocamera non serve.
+2. Leggi il nome e il messaggio dell’errore. Confronta **Permesso prima**, **Permesso dopo**, **Regola pagina** e **Traccia audio**.
+3. Con **Negato** cerca nel menu del sito o nelle impostazioni di Silk il permesso Microfono di `cxyder.github.io`, se presente. Reimposta solo quello, riapri la pagina in primo piano e riprova. Non serve cancellare tutti i dati del browser.
+4. Con **Consentito**, **Permette** e **Mai aperta**, il browser espone un consenso, ma non ha consegnato la traccia. Se appare `Permission denied by system`, controlla i permessi di Silk sul dispositivo, se disponibili. Chiudi le chiamate, esci da Silk e riaprilo una volta. Ripetere il consenso del sito può non servire.
+5. Con **Blocca** il browser segnala una regola che impedisce la richiesta. **Non indicato** significa che il dato non è disponibile. Nessuno di questi messaggi prova da solo che tutti gli Echo della stessa generazione si comportino allo stesso modo.
+
+Il nome [NotAllowedError](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) copre più cause. Le informazioni mostrate dipendono dalle [funzioni del browser](https://developer.mozilla.org/en-US/docs/Web/API/Permissions/query). Il test non tenta di modificare i permessi. L’indirizzo breve è gestito da [una repo separata](https://github.com/Cxyder/cxyder.github.io) per il dominio originale. Chi clona il progetto può usare direttamente l’URL del proprio sito.
 
 **Un esito negativo non impedisce di provare la skill.** Il sistema Alexa gestisce i propri microfoni separatamente dal browser.
 

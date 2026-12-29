@@ -14,11 +14,11 @@ EchoRelay measures three things separately. Can the browser hear sound? Does Ale
 
 ## Try the microphone first
 
-Open [cxyder.github.io/EchoRelay/](https://cxyder.github.io/EchoRelay/) **on the Echo** in Silk. Tap **Avvia il test**, allow microphone access if prompted and count aloud to four. Repeat in silence to check background noise. No setup, host or Amazon developer account is required for this test.
+Open [cxyder.github.io/echorelay](https://cxyder.github.io/echorelay/) **on the Echo** in Silk. On the original site, [capitalization aliases](https://github.com/Cxyder/cxyder.github.io) all lead to the same test. Forks can use their exact Pages URL. Tap **Avvia il test**, allow microphone access if prompted and count aloud to four. Repeat in silence to check background noise. No setup, host or Amazon developer account is required for this test.
 
 - **Segnale** means measurable sound reached the page. It does not prove speech quality, background capture or wake-word support.
 - **Silenzio** means there was a track with too little signal. **Solo accesso** means the browser provided a track without a usable measurement.
-- **Bloccato**, **API assente** and **Assente** distinguish denied access, a missing browser API and a missing audio input. Version 2 shows the browser's error and permission state before and after the request, when available. A granted site permission alone does not establish that the operating system let the browser open an audio track.
+- **Bloccato**, **API assente** and **Assente** distinguish denied access, a missing browser API and a missing audio input. Version 2 shows the browser's error and permission state before and after the request, when available. A granted site permission alone does not establish that the operating system let the browser open an audio track. See [permission troubleshooting](docs/INIZIA.it.md#se-hai-accettato-il-microfono-ma-silk-lo-nega).
 
 The static page requests audio only after a tap. It never uploads or saves audio. The skill uses a separate Amazon-managed path and may work even when the browser test fails.
 
