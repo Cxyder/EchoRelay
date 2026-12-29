@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { headwords, alternatives } from '../src/model/candidates.mjs';
+import { alternatives } from '../src/model/candidates.mjs';
+import { headwords } from '../src/model/italian.mjs';
 import { reviewer } from '../src/model/reviewer.mjs';
 import { localChoice, digest, model } from '../src/model/local.mjs';
 import { rig, hours, skill } from './fixtures.mjs';

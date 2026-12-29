@@ -1,14 +1,4 @@
-// Read only base forms from an Italian spelling file. No individual ASR fixes
-// live here. Every highlighted replacement must be selected by the local model.
-export function headwords(dic) {
-  const words = new Set();
-  for (const line of dic.split(/\r?\n/)) {
-    const word = line.split(/[\/\s]/, 1)[0].normalize('NFC');
-    if (/^[a-zàèìòùé]+$/u.test(word)) words.add(word);
-  }
-  return words;
-}
-
+// No hand-written ASR fixes. Every proposed edit requires a model decision.
 const alphabet = 'abcdefghijklmnopqrstuvwxyzàèéìòù';
 const protectedWords = new Set((
   'non no mai né senza nessuno nessuna niente nulla più meno solo zero uno una due tre quattro cinque sei ' +
@@ -69,6 +59,12 @@ export function alternatives(raw, words) {
           options.push({ from, to, span, word, rank: -1 });
         }
         if (words.has(key)) continue;
+      }
+      // An Italian surface form can be absent while the corresponding plural
+      // is listed. Offer the literal join too, without inventing any letters.
+      if (split && key.length >= 7 && !words.has(key) && /[oae]$/.test(key)) {
+        const plural = key.slice(0, -1) + (key.endsWith('a') ? 'e' : 'i');
+        if (words.has(plural)) options.push({ from, to, span, word: key, rank: 1 });
       }
       for (const word of nearby(key, words)) {
         if (protectedWords.has(word) || word === span) continue;

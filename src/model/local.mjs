@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { headwords } from './candidates.mjs';
+import { headwords } from './italian.mjs';
 import { reviewer } from './reviewer.mjs';
 
 export const model = 'qwen3:4b-instruct';
@@ -47,8 +47,9 @@ export function localChoice(request = fetch) {
 }
 
 export function localReviewer() {
-  const path = new URL('../../lexicon/node_modules/dictionary-it/index.dic', import.meta.url);
-  const words = headwords(readFileSync(path, 'utf8'));
+  const base = new URL('../../lexicon/node_modules/dictionary-it/', import.meta.url);
+  const data = file => readFileSync(new URL(file, base), 'utf8');
+  const words = headwords(data('index.dic'), data('index.aff'));
   if (!words.size) throw Error('Dati lessicali mancanti');
   return reviewer({ words, choose: localChoice() });
 }
