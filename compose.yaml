@@ -1,11 +1,16 @@
 services:
   relay:
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_IT: ${RELAY_CONTEXT:-0}
     environment:
       ALEXA_SKILL_ID: ${ALEXA_SKILL_ID:-}
+      RELAY_CONTEXT: ${RELAY_CONTEXT:-0}
       TRIAL_WORD: ${TRIAL_WORD:-}
       TRIAL_MODE: ${TRIAL_MODE:-passive}
       TRIAL_MINUTES: ${TRIAL_MINUTES:-1}
+    networks: [default, inference]
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -26,5 +31,57 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # Inference has no published port or route to the Internet.
+  ollama:
+    profiles: [local]
+    image: &ollama_image ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_CONTEXT_LENGTH: "2048"
+      OLLAMA_MODELS: /models
+    networks: [inference]
+    volumes:
+      - weights:/models
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 3s
+      retries: 15
+      timeout: 3s
+
+  # Only this short-lived downloader can reach the registry. It gets no user input.
+  weights:
+    profiles: [download]
+    image: *ollama_image
+    networks: [registry]
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_MODELS: /models
+    volumes:
+      - weights:/models
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        ollama serve >/dev/null 2>&1 &
+        server=$$!
+        trap 'kill "$$server" 2>/dev/null || true' EXIT
+        for i in 1 2 3 4 5 6 7 8 9 10; do
+          if ollama list >/dev/null 2>&1; then break; fi
+          sleep 1
+        done
+        ollama pull qwen3:4b-instruct
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  inference:
+    internal: true
+  registry:
+
 volumes:
   trials:
+  weights:

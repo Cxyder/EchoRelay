@@ -1,12 +1,15 @@
+import { describeContext } from './context.mjs';
 import { panel } from './panel.mjs';
 
 const digits = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove'];
 
 function say(kind, trial, reading) {
   if (kind === 'launch') return 'Prova avviata. Al termine, pronuncia la domanda sullo schermo.';
-  if (['probe', 'meaning'].includes(kind) && trial.same) {
+  if (kind === 'context' && !trial.same) return describeContext(reading);
+  if (['probe', 'meaning', 'context'].includes(kind) && trial.same) {
     const code = [...trial.code].map(digit => digits[Number(digit)]).join(', ');
-    return 'Codice del pannello. ' + code + '.' + (reading ? ' ' + say('word', trial, reading) : '');
+    const detail = kind === 'context' ? describeContext(reading) : reading && say('word', trial, reading);
+    return 'Codice del pannello. ' + code + '.' + (detail ? ' ' + detail : '');
   }
   if (['probe', 'meaning'].includes(kind)) return 'La domanda è arrivata in una sessione diversa. Apri pannello vocale per una nuova prova.';
   if (reading?.kind === 'ambiguous') return 'Più risultati. Non ho scelto una parola.';
@@ -17,6 +20,7 @@ function say(kind, trial, reading) {
     const intro = { alias: 'Variante riconosciuta. ', literal: 'Parola riconosciuta. ', entity: 'Alexa suggerisce. ' };
     return intro[reading.kind] + reading.name + '.';
   }
+  if (kind === 'help' && trial.localContext) return 'Di’ Alexa, secondo te, seguito da una domanda completa.';
   if (kind === 'help') return 'Chiedi qual è il codice del pannello. Per il dizionario, di’ prova parola diorama.';
   return 'Non ho riconosciuto il comando. Prova con codice del pannello.';
 }

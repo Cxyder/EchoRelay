@@ -15,6 +15,13 @@ assert.equal(createHash('sha256').update(bundle).digest('hex'),
   'Unexpected APL reference renderer. Review the upstream package before updating.');
 const trial = { id: '32db91a7', code: '4172', mode: 'held', minutes: 480, same: true, elapsed: 28_866_000 };
 const cases = {
+  sentence: panel({ ...trial, minutes: 0.25, mode: 'passive', localContext: true }, 'launch'),
+  context: panel(trial, 'context', {
+    kind: 'suggested', raw: 'come posso costruire un dio ramo per un plastico ferroviario',
+    word: 'diorama', text: 'come posso costruire un diorama per un plastico ferroviario',
+  }),
+  retained: panel(trial, 'context', { kind: 'retained', raw: 'come faccio a disegnare una casa in prospettiva' }),
+  unavailable: panel(trial, 'context', { kind: 'timeout', raw: 'come posso costruire un plastico ferroviario' }),
   baseline: panel({ ...trial, minutes: 0.25, mode: 'passive' }, 'launch'),
   wait: panel(trial, 'launch'),
   passive: panel({ ...trial, mode: 'passive' }, 'launch'),
@@ -73,7 +80,7 @@ try {
       // Viewhost starts elapsedTime on its first animation frame, after init().
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const jumps = {
-        baseline: [15, '00:00:15'], natural: [8 * 3600 + 34, '08:00:34'],
+        sentence: [15, '00:00:15'], baseline: [15, '00:00:15'], natural: [8 * 3600 + 34, '08:00:34'],
         wait: [4 * 3600 + 12 * 60 + 30, '04:12:30'], passive: [4 * 3600 + 12 * 60 + 30, '04:12:30'],
       };
       if (jumps[name]) {
@@ -89,6 +96,10 @@ try {
       await page.screenshot({path: 'artifacts/' + name + '-' + width + '.png'});
       assert.deepEqual(errors.concat(result.errors), []);
       assert.match(result.text, /32DB91A7/);
+      if (name === 'sentence') assert.match(result.text, /secondo te come posso costruire/);
+      if (name === 'context') assert.match(result.text, /dio ramo[\s\S]*PROPOSTA LOCALE[\s\S]*diorama[\s\S]*4172/);
+      if (name === 'retained') assert.match(result.text, /mantenuto/);
+      if (name === 'unavailable') assert.match(result.text, /Tempo scaduto/);
       if (name === 'baseline') assert.match(result.text, /Obiettivo\s+15 s[\s\S]*ORA PRONUNCIA[\s\S]*codice del pannello/);
       if (name === 'code') assert.match(result.text, /4172/);
       if (['alias','meaning'].includes(name)) assert.match(result.text, /dio ramo[\s\S]*diorama/);

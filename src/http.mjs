@@ -47,6 +47,8 @@ export function endpoint(skill, handle) {
   const signature = new sdk.SkillRequestSignatureVerifier();
   const timestamp = new sdk.TimestampVerifier();
   const server = createServer(async (req, res) => {
+    // Keep room for the network trip to/from Alexa. Verification uses the same budget.
+    const deadline = performance.now() + 6300;
     res.setTimeout(8000, () => res.destroy());
     if (req.method === 'GET' && req.url === '/healthz') return send(res, 200, { ok: true });
     if (req.method !== 'POST' || req.url !== '/alexa') return send(res, 404, {});
@@ -71,7 +73,7 @@ export function endpoint(skill, handle) {
         }
         return send(res, 200, empty());
       }
-      return send(res, 200, handle(envelope));
+      return send(res, 200, await handle(envelope, { deadline }));
     } catch {
       console.error('Unable to handle signed request. Check the data volume and configuration.');
       return send(res, 500, {});

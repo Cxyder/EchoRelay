@@ -46,7 +46,7 @@ jobs:
           ALEXA_SKILL_ID: amzn1.ask.skill.11111111-2222-4333-8444-555555555555
         run: |
           set -euo pipefail
-          docker compose --profile quick config --quiet
+          docker compose --profile quick --profile local --profile download config --quiet
           sh -n relay.sh
           sh relay.sh demo
           sh relay.sh start passive 15s -

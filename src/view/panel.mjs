@@ -1,3 +1,4 @@
+import { contextPrompt, describeContext } from './context.mjs';
 import { formatMinutes } from './interval.mjs';
 
 // Device-native APL. Nothing on a timer calls the server.
@@ -53,7 +54,7 @@ function running(trial, highlight) {
   const target = trial.minutes * 60_000;
   const label = trial.mode === 'held' ? 'B   ·   Attesa estesa' : 'A   ·   Attesa passiva';
   const ask = "$" + "{elapsedTime >= " + target + " ? 'ORA PRONUNCIA' : 'ALLA FINE PRONUNCIA'}";
-  const prompt = trial.word ? 'Alexa, cosa significa ' + plain(trial.word) + '?' : 'Alexa, qual è il codice del pannello?';
+  const prompt = trial.localContext ? contextPrompt : trial.word ? 'Alexa, cosa significa ' + plain(trial.word) + '?' : 'Alexa, qual è il codice del pannello?';
   return [
     gap(),
     row([text('TEMPO DAL CARICAMENTO', 3.1, { color: highlight, fontWeight: 'bold' }),
@@ -81,14 +82,37 @@ const diagnosis = {
 };
 
 // Quote untrusted slot values as plain APL text, never as a data-binding expression.
-function plain(value) {
+function plain(value, limit = 76) {
   const safe = value.normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim()
     .replace(/[^\p{L}\p{M}\p{N} .,;:!?'"’()/-]/gu, '·');
   const letters = Array.from(safe);
-  return (letters.length > 76 ? letters.slice(0, 75).join('') + '…' : safe) || '—';
+  return (letters.length > limit ? letters.slice(0, limit - 1).join('') + '…' : safe) || '—';
+}
+
+function comparison(trial, reading) {
+  const suggested = reading.kind === 'suggested';
+  const original = plain(reading.raw, 128);
+  const proposed = suggested ? plain(reading.text, 140) : describeContext(reading);
+  const size = value => value.length > 103 ? 3.65 : value.length > 65 ? 4.1 : 4.8;
+  const phrase = (value, strong) => text(value, size(value), {
+    width: '100%', maxLines: 3, height: '18vh', color: strong ? paper : muted,
+    fontWeight: strong ? 'bold' : 'normal',
+  });
+  return [
+    gap(),
+    text('RICEVUTO DA ALEXA', 2.9, { color: blue, fontWeight: 'bold' }),
+    phrase(original, false),
+    gap(),
+    text(suggested ? 'PROPOSTA LOCALE' : 'ESITO', 2.9, { color: suggested ? mint : blue, fontWeight: 'bold' }),
+    phrase(proposed, true),
+    gap(), line(),
+    row([text(trial.same ? 'Codice del pannello' : 'Sessione diversa', 3.7, { color: muted }),
+      gap(), text(trial.same ? trial.code : '—', 8, { fontWeight: 'bold' })], { height: '15vh' }),
+  ];
 }
 
 function result(trial, kind, reading, highlight) {
+  if (kind === 'context') return comparison(trial, reading);
   const matched = kind === 'probe' && trial.same;
   if (kind === 'meaning' && trial.same) {
     const value = plain(reading.raw);

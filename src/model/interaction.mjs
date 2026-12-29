@@ -34,6 +34,11 @@ export function interactionModel(vocabulary) {
             slots: [{ name: 'frase', type: 'AMAZON.SearchQuery' }],
             samples: ['prova libera {frase}', 'la mia domanda è {frase}', 'trascrivi la frase {frase}'],
           },
+          {
+            name: 'ContextIntent',
+            slots: [{ name: 'frase', type: 'AMAZON.SearchQuery' }],
+            samples: ['interpreta {frase}', 'secondo te {frase}', 'correggi la frase {frase}', 'rileggi {frase}'],
+          },
           ...builtins.map(key => ({ name: 'AMAZON.' + key + 'Intent', samples: [] })),
         ],
         types: [{ name: 'PROBE_WORD', values: vocabulary.toSlotValues() }],

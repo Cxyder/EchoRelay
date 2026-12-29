@@ -28,7 +28,7 @@ try {
     for (const e of r.events) {
       console.log('  +' + e.elapsedSeconds + 's   ' + e.kind +
         '   session=' + (e.same ? 'same' : 'other') + '   document=' + e.document +
-        (e.resolution ? '   word=' + e.resolution : '') +
+        (e.resolution ? (e.kind === 'context' ? '   context=' : '   word=') + e.resolution : '') +
         (e.comparison ? '   target=' + e.comparison : '') + (e.reason ? '   ' + e.reason : ''));
     }
     console.log('  ' + r.outcome + (r.barriers.length ? '   ' + r.barriers.join(', ') : ''));

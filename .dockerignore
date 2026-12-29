@@ -1,5 +1,7 @@
 *
 !package*.json
+!lexicon/
+!lexicon/package*.json
 !vocabulary.json
 !src/
 !src/**
@@ -7,5 +9,6 @@
 !tools/report.mjs
 !tools/demo.mjs
 !tools/model.mjs
+!tools/local.mjs
 !skill/
 !skill/it-IT.json

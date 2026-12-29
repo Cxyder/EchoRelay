@@ -14,7 +14,7 @@ export function rig(t, options = {}) {
   let handle;
   function setup() {
     journal = openJournal(db);
-    handle = controller({ journal, vocabulary: loadWords(), mode, minutes, word: options.word, now: () => clock });
+    handle = controller({ journal, vocabulary: loadWords(), mode, minutes, word: options.word, reviewer: options.reviewer, now: () => clock });
   }
   setup();
   t.after(() => journal.close());
@@ -36,6 +36,7 @@ export function rig(t, options = {}) {
   return {
     message, send: (kind, attrs) => handle(message(kind, attrs)).response,
     submit: envelope => handle(envelope).response,
+    dispatch: async (envelope, options) => (await handle(envelope, options)).response,
     advance: ms => { clock += ms; },
     report: id => journal.list(clock, id),
     note: (id, screen, invocation, spoken) => journal.observe(id, screen, invocation, spoken, clock),

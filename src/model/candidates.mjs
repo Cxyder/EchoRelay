@@ -1,0 +1,70 @@
+// Read only base forms from an Italian spelling file. No individual ASR fixes
+// live here. Every highlighted replacement must be selected by the local model.
+export function headwords(dic) {
+  const words = new Set();
+  for (const line of dic.split(/\r?\n/)) {
+    const word = line.split(/[\/\s]/, 1)[0].normalize('NFC');
+    if (/^[a-zàèìòùé]+$/u.test(word)) words.add(word);
+  }
+  return words;
+}
+
+const alphabet = 'abcdefghijklmnopqrstuvwxyzàèéìòù';
+const protectedWords = new Set((
+  'non no mai né senza nessuno nessuna niente nulla più meno solo zero uno una due tre quattro cinque sei ' +
+  'sette otto nove dieci cento mille prima dopo alle ore euro minuti secondi oggi ieri domani il lo la gli le un ' +
+  'mio mia miei mie tuo tua tuoi tue suo sua suoi sue loro nostro nostra nostri nostre vostro vostra vostri vostre ' +
+  'a e o di da al del in nel sul si con per tra fra su hai che come cosa dove quale quali quando perché'
+).split(' '));
+
+function nearby(key, words) {
+  if (words.has(key)) return [key];
+  if (key.length < 7) return [];
+  const found = new Set();
+  const offer = w => { if (words.has(w)) found.add(w); };
+  for (let i = 0; i <= key.length; i++) {
+    const before = key.slice(0, i);
+    const after = key.slice(i);
+    if (after) offer(before + after.slice(1));
+    if (after.length > 1) offer(before + after[1] + after[0] + after.slice(2));
+    for (const letter of alphabet) {
+      offer(before + letter + after);
+      if (after) offer(before + letter + after.slice(1));
+    }
+  }
+  return [...found];
+}
+
+export function alternatives(raw, words) {
+  const tokens = [...raw.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
+  if (tokens.length < 5) return { kind: 'short' };
+  const options = [];
+  for (let start = 0; start < tokens.length; start++) {
+    const from = tokens[start].index;
+    for (let stop = start; stop < Math.min(start + 3, tokens.length); stop++) {
+      const current = tokens[stop];
+      if (!/^[a-zàèéìòù]{2,}$/u.test(current[0]) || protectedWords.has(current[0])) break;
+      const to = current.index + current[0].length;
+      const span = raw.slice(from, to);
+      if (!/^[a-zàèéìòù ]+$/u.test(span)) break;
+      const key = span.replaceAll(' ', '');
+      if (key.length < 6 || key.length > 24) continue;
+      const split = stop > start;
+      if (!split && words.has(key)) continue;
+      for (const word of nearby(key, words)) {
+        if (protectedWords.has(word) || word === span) continue;
+        options.push({ from, to, span, word, rank: word === key ? 2 : Number(split) });
+      }
+    }
+  }
+  options.sort((a, b) => b.rank - a.rank || b.word.length - a.word.length);
+  // Splits take precedence. Cap alternatives to keep CPU prompt evaluation short.
+  const choices = [];
+  for (const { from, to, word, span, rank } of options) {
+    if (rank === 0 && options[0].rank > 0) break;
+    const text = raw.slice(0, from) + word + raw.slice(to);
+    if (!choices.some(c => c.text === text)) choices.push({ span, word, text });
+    if (choices.length === 2) break;
+  }
+  return choices.length ? { kind: 'choices', choices } : { kind: 'no-candidate' };
+}

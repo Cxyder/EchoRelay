@@ -9,6 +9,7 @@ export function configuration(env) {
   }
   return {
     skill, word: env.TRIAL_WORD?.trim() || null, mode: env.TRIAL_MODE ?? 'passive', minutes: Number(env.TRIAL_MINUTES ?? '480'),
+    localContext: env.RELAY_CONTEXT === '1',
     filename: env.DB_PATH || './echorelay.sqlite',
   };
 }

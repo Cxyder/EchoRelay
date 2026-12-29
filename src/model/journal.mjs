@@ -51,7 +51,8 @@ export function openJournal(filename) {
         }
         db.prepare('INSERT INTO trials VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
           randomBytes(4).toString('hex'), subject, sessionKey, now, String(randomInt(1000, 10000)),
-          settings.mode, settings.minutes, Number(settings.display), settings.wordId ? digest('word', settings.wordId) : '',
+          settings.mode, settings.minutes, Number(settings.display),
+          settings.localContext ? 'context' : settings.wordId ? digest('word', settings.wordId) : '',
         );
       }
       // A new one-shot request can explain a failed trial. Never give it
@@ -68,26 +69,35 @@ export function openJournal(filename) {
       const reasons = ['USER_INITIATED', 'ERROR', 'EXCEEDED_MAX_REPROMPTS'];
       const reason = kind === 'end' && reasons.includes(request.reason) ? request.reason : null;
       let comparison = null;
-      if (kind === 'meaning' && trial.target) {
+      if (kind === 'meaning' && trial.target && trial.target !== 'context') {
         comparison = !reading?.id ? 'unresolved'
           : digest('word', reading.id) === trial.target ? 'match' : 'different';
       }
-      db.prepare('INSERT INTO events(trial, at, kind, same, fresh, document, resolution, reason, comparison) ' +
+      const event = db.prepare('INSERT INTO events(trial, at, kind, same, fresh, document, resolution, reason, comparison) ' +
         'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(trial.id, now, kind, Number(same),
           typeof session.new === 'boolean' ? Number(session.new) : null, document, reading?.kind ?? null, reason, comparison);
       db.exec('COMMIT');
       return { id: trial.id, code: same ? trial.code : null, same, document,
-        mode: trial.mode, minutes: trial.minutes, elapsed: now - trial.started };
+        mode: trial.mode, minutes: trial.minutes, elapsed: now - trial.started,
+        localContext: trial.target === 'context', eventId: event.lastInsertRowid };
     } catch (error) {
       db.exec('ROLLBACK');
       throw error;
     }
   }
 
+  // Claim the event before inference, without holding a SQLite transaction open.
+  // Never write a slot, proposed word, prompt or model response into the journal.
+  function finishContext(trial, outcome) {
+    if (!trial.eventId) return;
+    db.prepare("UPDATE events SET resolution=? WHERE trial=? AND seq=? AND kind='context' AND resolution='pending'")
+      .run(outcome, trial.id, trial.eventId);
+  }
+
   // This interface is local to the container. No report URL is exposed.
   function list(now, id) {
     cleanup(now);
-    const trials = db.prepare("SELECT id, started, code, mode, minutes, display, CASE WHEN target='' THEN 'probe' ELSE 'meaning' END AS prompt FROM trials " +
+    const trials = db.prepare("SELECT id, started, code, mode, minutes, display, CASE target WHEN '' THEN 'probe' WHEN 'context' THEN 'context' ELSE 'meaning' END AS prompt FROM trials " +
       'WHERE ? IS NULL OR id=? ORDER BY started DESC, rowid DESC LIMIT 50').all(id ?? null, id ?? null);
     return trials.map(trial => ({
       ...trial,
@@ -107,5 +117,5 @@ export function openJournal(filename) {
     db.prepare('INSERT INTO notes VALUES (?, ?, ?, ?, ?)').run(id, screen, invocation, spoken, now);
   }
 
-  return { record, list, observe, close: () => db.close() };
+  return { record, finishContext, list, observe, close: () => db.close() };
 }

@@ -5,12 +5,17 @@ cd "$(dirname "$0")"
 usage() {
   cat <<'HELP'
 sh relay.sh demo
-sh relay.sh start|quick [passive|held] [15s|1..720] [vocabulary_id|-]
+sh relay.sh local
+sh relay.sh interpret
+sh relay.sh start|quick [passive|held] [15s|1..720] [--context|vocabulary_id|-]
 sh relay.sh report [--json] [trial_id]
 sh relay.sh note trial_id visible|gone|unknown bare|named|interrupted|unknown 1234|none|unknown
 sh relay.sh model
 sh relay.sh stop
 
+local     downloads and warms the local model without an Amazon account
+interpret reads one test sentence from standard input after local
+--context uses local interpretation instead of a fixed vocabulary
 start     listens only on 127.0.0.1:8080
 quick     also opens a temporary public Cloudflare tunnel
 15s       short control, otherwise use whole minutes
@@ -22,14 +27,31 @@ action=${1:-help}
 if [ "$#" -gt 0 ]; then shift; fi
 case "$action" in
   help|-h|--help) usage; exit 0 ;;
-  start|quick|demo|report|note|model|stop) ;;
+  start|quick|demo|local|interpret|report|note|model|stop) ;;
   *) usage >&2; exit 2 ;;
 esac
 docker compose version >/dev/null 2>&1 || fail 'Docker con Compose v2 e supporto per --wait richiesti.'
 if [ -f vocabulary.local.json ]; then
   export COMPOSE_FILE=compose.yaml:compose.words.yaml
 fi
+prepare_model() {
+  docker compose build relay
+  docker compose --profile local up -d --wait --wait-timeout 90 ollama
+  if ! docker compose --profile local exec -T ollama ollama show qwen3:4b-instruct >/dev/null 2>&1; then
+    printf '%s\n' 'Scarico i pesi del modello locale (circa 2,5 GB) nel volume Docker.'
+    docker compose --profile download run --rm --no-deps -T weights
+  fi
+  docker compose run --rm --no-deps -T relay node tools/local.mjs warm
+}
 case "$action" in
+  local)
+    export RELAY_CONTEXT=1
+    prepare_model
+    exit 0 ;;
+  interpret)
+    export RELAY_CONTEXT=1
+    printf '%s\n' 'Inserisci una frase in italiano e premi Invio.' >&2
+    exec docker compose run --rm --no-deps -T relay node tools/local.mjs interpret ;;
   demo)
     docker compose build relay
     exec docker compose run --rm --no-deps -T relay node tools/demo.mjs ;;
@@ -41,9 +63,10 @@ case "$action" in
     docker compose build relay >&2
     exec docker compose run --rm --no-deps -T relay node tools/model.mjs --stdout ;;
   stop)
-    exec docker compose --profile quick down ;;
+    exec docker compose --profile quick --profile local --profile download down ;;
 esac
 
+export RELAY_CONTEXT=0
 [ "$#" -le 3 ] || fail 'Troppi parametri. Vedi sh relay.sh help.'
 if [ "$#" -ge 1 ]; then
   case "$1" in passive|held) export TRIAL_MODE="$1" ;; *) fail 'Usa passive oppure held.' ;; esac
@@ -59,6 +82,7 @@ if [ "$#" -ge 2 ]; then
 fi
 if [ "$#" -ge 3 ]; then
   case "$3" in
+    --context) export TRIAL_WORD='' RELAY_CONTEXT=1 ;;
     -) export TRIAL_WORD='' ;;
     ''|*[!a-z0-9_]*) fail 'Usa un ID del dizionario oppure -.' ;;
     *) export TRIAL_WORD="$3" ;;
@@ -77,6 +101,7 @@ if [ "$action" = start ] && [ -n "$(docker compose --profile quick ps -q tunnel)
   fail 'Tunnel già attivo. Per passare al solo server locale esegui prima sh relay.sh stop.'
 fi
 
+if [ "$RELAY_CONTEXT" = 1 ]; then prepare_model; fi
 docker compose up -d --wait --wait-timeout 90 --build --force-recreate relay
 if [ "$action" = start ]; then
   printf '%s\n' 'Backend locale attivo. Inoltra solo POST /alexa dal tuo proxy HTTPS.'
