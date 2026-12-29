@@ -1,0 +1,65 @@
+name: Echo Show trial
+description: Share a redacted observation from real hardware
+title: "[hardware] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Physical devices only.** Include unsuccessful attempts. Omit serial numbers, personal words, private conversations, logs, database files, tunnel URLs and account or skill IDs.
+  - type: input
+    id: device
+    attributes:
+      label: Device and software
+      placeholder: Echo Show 8 (3rd gen), software version, Alexa or Alexa+, it-IT
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: EchoRelay commit and host platform
+      placeholder: short Git commit, Linux x86-64, reverse proxy or Quick Tunnel
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Trial mode
+      options:
+        - A · passive
+        - B · held
+    validations:
+      required: true
+  - type: input
+    id: interval
+    attributes:
+      label: Target and actual wait in minutes
+    validations:
+      required: true
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Same panel visible immediately before speaking
+      options:
+        - Visible
+        - Gone
+        - Unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: utterance
+    attributes:
+      label: Phrase type
+      options:
+        - Wake word and code question
+        - Wake word and vocabulary question
+        - Explicit invocation with skill name
+        - Interrupted or uncertain
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened
+      description: Report attempts, deliveries, whether the code matched, sameSession, document, wordResolution, wordComparison, barriers and positive controls. Remove identifiers.
+    validations:
+      required: true
