@@ -29,7 +29,7 @@ function mark(color) {
   return box([2.6, 4.8, 6.4, 3.8, 2].map((h, i) => ({
     type: 'Frame', backgroundColor: color, width: '0.72vh', height: h + 'vh',
     borderRadius: '0.36vh', spacing: i ? '0.55vh' : 0,
-  })), { direction: 'row', alignItems: 'center' });
+  })), { direction: 'row', width: '6.5vh', alignItems: 'center' });
 }
 
 function heading(ref, highlight) {

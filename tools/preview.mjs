@@ -69,12 +69,15 @@ try {
         await renderer.init();
       }, { width, height, doc: directive.document });
       await page.waitForFunction(() => document.body.innerText.includes('EchoRelay'), null, {timeout: 5000});
+      // Viewhost starts elapsedTime on its first animation frame, after init().
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       if (['wait', 'passive', 'natural'].includes(name)) {
         const half = name === 'natural' ? 8 * 3600 + 34 : 4 * 3600 + 12 * 60 + 30;
         clock += half * 1000;
         await page.clock.setFixedTime(clock);
         await page.waitForFunction(expected => document.body.innerText.includes(expected),
-          name === 'natural' ? '08:00:34' : '04:12:30', {timeout: 5000});
+          name === 'natural' ? '08:00:34' : '04:12:30', {timeout: 5000})
+          .catch(async error => { console.log(name, await page.locator('body').innerText()); throw error; });
       }
       const result = await page.evaluate(() => ({ text: document.body.innerText, errors: window.presentationErrors }));
       console.log(width, name, result.text.replace(/\s+/g,' '));

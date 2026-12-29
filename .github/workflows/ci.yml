@@ -46,15 +46,18 @@ jobs:
         run: |
           set -euo pipefail
           docker compose --profile quick config --quiet
-          docker compose up --wait --wait-timeout 80 --build relay
-          docker compose exec -T relay node tools/demo.mjs
-          docker compose exec -T relay node tools/report.mjs --json | grep -Fx '[]'
+          sh -n relay.sh
+          sh relay.sh demo
+          sh relay.sh start passive 1
+          sh relay.sh report --json | grep -Fx '[]'
+          sh relay.sh model > "$RUNNER_TEMP/model.json"
+          diff -u skill/it-IT.json "$RUNNER_TEMP/model.json"
           curl -fsS http://127.0.0.1:8080/healthz
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' http://127.0.0.1:8080/alexa)" = 400
-          docker compose restart relay
-          docker compose up --wait --wait-timeout 80 relay
-          docker compose exec -T relay node tools/report.mjs --json | grep -Fx '[]'
-          docker compose down -v
+          sh relay.sh start held 480 diorama
+          docker compose exec -T relay node -e "require('node:assert').equal(process.env.TRIAL_WORD,'diorama')"
+          sh relay.sh report --json | grep -Fx '[]'
+          sh relay.sh stop
       - name: Check the optional tunnel image without creating a tunnel
         run: |
           image=$(docker compose --profile quick config --images | grep '^cloudflare/cloudflared:')
