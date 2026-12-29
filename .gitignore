@@ -13,3 +13,5 @@ coverage/
 .idea/
 .vscode/
 reports/
+vocabulary.local.json
+it-IT.local.json

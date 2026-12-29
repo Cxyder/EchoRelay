@@ -43,6 +43,12 @@ export function openJournal(filename) {
         return { duplicate: true };
       }
       if (kind === 'launch') {
+        // A second launch on the same account and device interrupts the previous trial.
+        // Keep this separate from session-end events reported by Alexa.
+        const last = db.prepare('SELECT id FROM trials WHERE subject=? ORDER BY started DESC, rowid DESC LIMIT 1').get(subject);
+        if (last) {
+          db.prepare("INSERT INTO events(trial, at, kind, same, document) VALUES (?, ?, 'relaunch', 0, 'unknown')").run(last.id, now);
+        }
         db.prepare('INSERT INTO trials VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
           randomBytes(4).toString('hex'), subject, sessionKey, now, String(randomInt(1000, 10000)),
           settings.mode, settings.minutes, Number(settings.display), settings.wordId ? digest('word', settings.wordId) : '',

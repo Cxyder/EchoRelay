@@ -54,8 +54,16 @@ jobs:
           diff -u skill/it-IT.json "$RUNNER_TEMP/model.json"
           curl -fsS http://127.0.0.1:8080/healthz
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' http://127.0.0.1:8080/alexa)" = 400
-          sh relay.sh start held 480 diorama
-          docker compose exec -T relay node -e "require('node:assert').equal(process.env.TRIAL_WORD,'diorama')"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const words = JSON.parse(fs.readFileSync('vocabulary.json'));
+          words.push({ id: 'castello', name: 'castello', aliases: ['cas tello'] });
+          fs.writeFileSync('vocabulary.local.json', JSON.stringify(words));
+          JS
+          sh relay.sh model > "$RUNNER_TEMP/it-IT.local.json"
+          grep -q 'cas tello' "$RUNNER_TEMP/it-IT.local.json"
+          sh relay.sh start held 480 castello
+          docker compose exec -T relay node -e "require('node:assert').equal(process.env.TRIAL_WORD,'castello')"
           sh relay.sh report --json | grep -Fx '[]'
           sh relay.sh stop
       - name: Check the optional tunnel image without creating a tunnel

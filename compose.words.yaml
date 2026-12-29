@@ -1,0 +1,9 @@
+services:
+  relay:
+    volumes:
+      - type: bind
+        source: ./vocabulary.local.json
+        target: /app/vocabulary.json
+        read_only: true
+        bind:
+          create_host_path: false

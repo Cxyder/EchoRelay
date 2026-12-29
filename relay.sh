@@ -25,6 +25,9 @@ case "$action" in
   *) usage >&2; exit 2 ;;
 esac
 docker compose version >/dev/null 2>&1 || fail 'Docker con Compose v2 e supporto per --wait richiesti.'
+if [ -f vocabulary.local.json ]; then
+  export COMPOSE_FILE=compose.yaml:compose.words.yaml
+fi
 case "$action" in
   demo)
     docker compose build relay
@@ -69,7 +72,7 @@ if [ "$action" = start ] && [ -n "$(docker compose --profile quick ps -q tunnel)
   fail 'Tunnel già attivo. Per passare al solo server locale esegui prima sh relay.sh stop.'
 fi
 
-docker compose up -d --wait --wait-timeout 90 --build relay
+docker compose up -d --wait --wait-timeout 90 --build --force-recreate relay
 if [ "$action" = start ]; then
   printf '%s\n' 'Backend locale attivo. Inoltra solo POST /alexa dal tuo proxy HTTPS.'
   exit 0

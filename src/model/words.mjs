@@ -11,7 +11,7 @@ export class Vocabulary {
   constructor(entries) {
     if (!Array.isArray(entries) || !entries.length) throw Error('Empty vocabulary');
     for (const { id, name, aliases } of entries) {
-      if (!/^[a-z][a-z0-9_]{0,47}$/.test(id ?? '') || this.#byId.has(id)) {
+      if (typeof id !== 'string' || !/^[a-z][a-z0-9_]{0,47}$/.test(id) || this.#byId.has(id)) {
         throw Error('Invalid or duplicate vocabulary ID');
       }
       if (!Array.isArray(aliases)) throw Error('Aliases must be an array');

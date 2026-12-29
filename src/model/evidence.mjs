@@ -2,7 +2,8 @@
 // Neither a render directive nor a matching token proves continuous visibility.
 export function summarize(trial) {
   const events = trial.events;
-  const first = events.find(e => e.kind !== 'launch' && e.kind !== 'end');
+  const first = events.find(e => !['launch', 'end', 'relaunch'].includes(e.kind));
+  const interrupted = events.some(e => e.kind === 'relaunch' && (!first || e.at <= first.at));
   const delay = first ? first.at - trial.started : null;
   const ended = events.some(e => e.kind === 'end' && (!first || e.at <= first.at));
   const note = trial.note;
@@ -13,6 +14,7 @@ export function summarize(trial) {
   if (first && !first.same) barriers.push('different-session');
   if (first && first.document === 'different') barriers.push('different-document');
   if (ended) barriers.push('session-ended');
+  if (interrupted) barriers.push('relaunch');
   if (first && delay < trial.minutes * 60_000) barriers.push('early');
   if (!note) barriers.push('missing-observation');
   else {
