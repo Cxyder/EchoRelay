@@ -139,6 +139,7 @@
                   "maxLines": 1,
                   "textAlignVertical": "center",
                   "height": "100%",
+                  "width": "100%",
                   "fontWeight": "bold"
                 }
               }
@@ -174,6 +175,7 @@
                   "maxLines": 1,
                   "textAlignVertical": "center",
                   "height": "100%",
+                  "width": "100%",
                   "fontWeight": "bold"
                 }
               },
@@ -182,7 +184,7 @@
             },
             {
               "type": "Text",
-              "text": "${environment.allowOpenURL ? (failed ? 'Apertura fallita. Usa Silk' : 'Oppure digita in Silk') : 'Apri in Silk a mano'}",
+              "text": "${environment.allowOpenURL ? (failed ? 'Apertura fallita. Usa Silk' : 'Oppure digita in Silk') : 'Digita in Silk'}",
               "fontFamily": "Amazon Ember Display, sans-serif",
               "color": "#b9cccb",
               "fontSize": "4.8vw",

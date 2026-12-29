@@ -6,8 +6,9 @@ import { readFile } from 'node:fs/promises';
 export async function renderWidget(browser, bundle) {
   const doc = JSON.parse(await readFile('docs/widget/EchoRelay.json', 'utf8'));
   const icon = await readFile('docs/icon.svg', 'utf8');
-  const page = await browser.newPage({ offline: true });
+  const page = await browser.newPage({ offline: true, hasTouch: true });
   const errors = [];
+  page.on('console', line => { if (!/FontUtils|ERR_INTERNET_DISCONNECTED/.test(line.text())) console.log(line.type(), line.text().slice(0,200)); });
   page.on('pageerror', err => errors.push(err.message));
   page.on('request', req => {
     if (req.url().startsWith('http')) errors.push(req.url());
@@ -56,14 +57,17 @@ export async function renderWidget(browser, bundle) {
     await page.screenshot({path: allow ? 'artifacts/widget.png' : 'artifacts/widget-manual.png'});
     console.log('Widget', {allow, body: await label(), errors: await page.evaluate(() => window.errors)});
     assert.match(await label(), /18:42/);
-    await page.getByText('Avvia 5 minuti', {exact:true}).first().click({timeout: 4000});
-    await page.waitForFunction(() => document.body.innerText.includes('Azzera timer'), null, {timeout: 3000});
+    await page.getByText('Avvia 5 minuti', {exact:true}).first().tap({timeout: 4000});
+    await page.clock.setFixedTime(start + 350);
+    await page.waitForFunction(() => document.body.innerText.includes('Azzera timer'), null, {timeout: 3000})
+      .catch(async err => {console.log('After timer tap', await label(), await page.evaluate(() => [window.errors,Object.keys(window.renderer), document.elementFromPoint(160,435)?.outerHTML?.slice(0,300)])); throw err;});
     await page.clock.setFixedTime(start + 18000);
     await page.waitForFunction(() => document.body.innerText.includes('04:42'), null, {timeout: 3000});
     await page.screenshot({path:'artifacts/widget-running.png'});
     await page.clock.setFixedTime(start + 301000);
     await page.waitForFunction(() => document.body.innerText.includes('Tempo scaduto'), null, {timeout: 3000});
-    await page.getByText('Azzera timer', {exact:true}).first().click({timeout: 4000});
+    await page.getByText('Azzera timer', {exact:true}).first().tap({timeout: 4000});
+    await page.clock.setFixedTime(start + 302000);
     await page.waitForFunction(() => document.body.innerText.includes('Timer visivo'), null, {timeout: 3000});
     assert.deepEqual(errors.concat(await page.evaluate(() => window.errors)), []);
   }
