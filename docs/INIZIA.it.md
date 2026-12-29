@@ -10,7 +10,7 @@
 | Frase locale | Se il modello trova una correzione in tempo | Server Linux con Docker |
 | Skill italiana | Se il servizio riceve la domanda, in quale sessione e con quale testo | Echo Show, server Linux, account Amazon Developer e HTTPS |
 
-EchoRelay è un prototipo diagnostico. La skill può rileggere una parola e mostrare una possibile interpretazione. Non fornisce risposte generali, non si collega a Dot o Muse e non installa un altro sistema operativo.
+EchoRelay è un prototipo diagnostico. La skill legge un codice di controllo e può proporre una parola in base alla frase. Non fornisce risposte generali, non si collega a Dot o Muse e non installa un altro sistema operativo.
 
 ## 1. Controlla il microfono senza server
 
@@ -65,7 +65,7 @@ Al prompt scrivi **come funziona il micro scopio per vedere le cellule** e premi
 sh relay.sh benchmark
 ```
 
-Il confronto usa 40 frasi sintetiche. Leggi anche `incomplete` e `falseSuggestion`. Se il modello supera spesso 4800 ms, la skill potrebbe non riuscire a mostrare una proposta in tempo. La prova digitata può attendere più a lungo. [Dettagli e limiti del modello](CONTESTO.it.md).
+Il confronto usa 40 frasi sintetiche. Leggi anche `incomplete` e `falseSuggestion`. Se il modello supera spesso 4800 ms, la skill potrebbe non riuscire a mostrare una proposta in tempo. Se compare `unavailable`, riprova `sh relay.sh local`. Con `short` aggiungi dettagli finché la parte ricevuta contiene almeno cinque parole. La prova digitata può attendere più a lungo. [Dettagli e limiti del modello](CONTESTO.it.md).
 
 ## 4. Crea la skill di sviluppo
 
@@ -87,8 +87,8 @@ Se vuoi la sola dashboard usa `sh relay.sh quick passive 15s -`. Alla prima rich
 2. In **Build → Endpoint** scegli **HTTPS**, inserisci l’URL nella regione predefinita e seleziona l’opzione wildcard per un certificato `*.trycloudflare.com`. Salva.
 3. In **Test** attiva **Development**. Verifica che la skill di sviluppo sia abilitata sull’account dell’Echo e che la lingua sia italiano. Non serve pubblicarla sullo store.
 4. Di’ **«Alexa, apri pannello vocale»**. Annota l’ID di otto caratteri. Al termine della risposta avvia un cronometro indipendente.
-5. Dopo 15 secondi guarda se è visibile lo stesso pannello e chiedi **«Alexa, come posso osservare le cellule al microscopio?»**. Pronuncia normalmente la parola intera. Puoi iniziare anche con «perché», «dove», «quando», «quanto», «secondo te» o «interpreta». Il modello riceve solo la parte dopo l’inizio della domanda. Usa almeno cinque parole dopo il prefisso. Un codice di quattro cifre indica che EchoRelay ha ricevuto la domanda nella stessa sessione.
-6. Annota il codice udito. Se Alexa risponde per conto suo, annota l’assenza del codice e verifica il registro prima di riaprire la skill.
+5. Dopo 15 secondi guarda se è visibile lo stesso pannello e chiedi **«Alexa, come posso osservare le cellule al microscopio?»**. Pronuncia normalmente la parola intera. Puoi iniziare anche con «perché», «dove», «quando», «quanto», «secondo te» o «interpreta». Il modello riceve solo la parte dopo l’inizio della domanda. Usa almeno cinque parole dopo il prefisso.
+6. Annota il codice di quattro cifre udito. Serve a verificare che EchoRelay abbia ricevuto la domanda nella stessa sessione. Se Alexa risponde per conto suo, annota l’assenza del codice e verifica il registro prima di riaprire la skill.
 
 ## 6. Registra una prova e ripetila
 
@@ -126,4 +126,12 @@ Il comando chiude anche il tunnel e spegne il modello. Conserva i pesi e il regi
 
 L’[elenco dei modelli di Echo Dot Assist](https://github.com/Gamer92000/echo-dot-assist/blob/main/devices/MODELS.md) distingue l’Echo Show 8 di terza generazione, R85SD6, dalle prime due. Al momento della verifica la terza generazione non è supportata. Un fork della skill non installa software sul dispositivo.
 
-Se Silk dà **Segnale**, vale la pena verificare separatamente una trascrizione volontaria in primo piano. La pagina pubblicata si limita a misurare il livello audio. Se Silk non dà accesso e vuoi togliere Amazon dal percorso vocale, la soluzione verificabile richiede un altro ingresso audio. Su un dispositivo Android disponibile puoi provare [Assist](https://www.home-assistant.io/voice_control/android/) con un server [Home Assistant locale, Whisper e Piper](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/). È un progetto separato. Usa il microfono del telefono, non quello dell’Echo.
+Se Silk dà **Segnale**, il passo successivo è verificare la trascrizione di un campione volontario in primo piano. La pagina pubblicata si limita a misurare il livello audio. Non sostituisce Alexa, neppure se il test riesce.
+
+Se vuoi togliere Amazon dal percorso vocale e puoi usare il microfono di un vecchio telefono Android, esiste una strada separata. Il telefono raccoglie la voce. Puoi usare l’Echo come pannello finché resta visibile.
+
+1. Su un’istanza compatibile di Home Assistant installa e avvia **Whisper** per la trascrizione libera e **Piper** per la voce. Abbinali tramite l’integrazione Wyoming. Le [istruzioni ufficiali per la voce locale](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/) descrivono i requisiti della piattaforma.
+2. In **Impostazioni → Assistenti vocali** crea un assistente italiano, scegli il motore di conversazione e seleziona Whisper e Piper in italiano. Per domande generali puoi valutare [l’integrazione Ollama](https://www.home-assistant.io/integrations/ollama/) con un suo server locale. L’istanza privata di EchoRelay è isolata e serve solo a scegliere correzioni.
+3. Sul telefono prova prima Assist con il pulsante. Se vuoi attivarlo a voce, segui la [procedura Android](https://www.home-assistant.io/voice_control/android/). La funzione è sperimentale, richiede Assist come assistente predefinito e aumenta il consumo di batteria.
+
+Questa configurazione non trasferisce il contesto di Dot o Muse. Non richiede di modificare il firmware dell’Echo.

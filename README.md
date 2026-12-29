@@ -12,7 +12,7 @@ EchoRelay measures three things separately. Can the browser hear sound? Does Ale
 
 *The browser is running in Chromium. The native APL panel uses synthetic text in Amazon’s reference renderer. A physical Echo Show trial is still pending.*
 
-### Try the microphone first
+## Try the microphone first
 
 Open [cxyder.github.io/EchoRelay/](https://cxyder.github.io/EchoRelay/) **on the Echo** in Silk. Tap **Avvia il test**, allow microphone access if prompted and count aloud to four. Repeat in silence to check background noise. No setup, host or Amazon developer account is required for this test.
 
@@ -52,7 +52,7 @@ sh relay.sh interpret
 sh relay.sh benchmark
 ```
 
-The benchmark uses 40 synthetic Italian inputs. A small, automatically installed Italian lexicon generates up to two alternatives. The local model can select one or keep the original. It cannot issue commands. Short, ambiguous, missing or slow responses may yield no suggestion. See the [Italian guide](docs/CONTESTO.it.md) for limitations and reporting. Run `sh relay.sh stop` when done.
+The benchmark uses 40 synthetic Italian inputs. A [second check](test/local-session.mjs) exercises 18 simulated skill sessions. See the [CPU test run](https://github.com/Cxyder/EchoRelay/actions/runs/52612784758) and [limits of these development examples](docs/CONTESTO.it.md#risultati-riproducibili). EchoRelay uses a prebuilt Italian lexicon and short inflection rules to generate up to two alternatives per phrase. The local model can select one or keep the original. It cannot issue commands. Short, ambiguous, missing or slow responses may yield no suggestion. See the [Italian guide](docs/CONTESTO.it.md) for limitations and reporting. Run `sh relay.sh stop` when done.
 
 ## Run it on an Echo Show
 
