@@ -1,6 +1,6 @@
 # Correggere una frase con il contesto
 
-[Guida completa](INIZIA.it.md) · [Test del microfono in Silk](https://cxyder.github.io/EchoRelay/) · [Prove con una parola](WORDS.it.md)
+[Guida completa](INIZIA.it.md) · [Diagnostica del microfono in Silk](https://cxyder.github.io/EchoRelay/mic.html) · [Prove con una parola](WORDS.it.md)
 
 «Dio ramo» da solo è ambiguo. In «come posso costruire un dio ramo per il mio plastico ferroviario» il modellismo fornisce un indizio. EchoRelay può proporre **diorama** senza una voce personale per quell’errore.
 

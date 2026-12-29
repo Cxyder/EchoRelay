@@ -6,7 +6,7 @@ main { width: min(91%, 1050px); margin: 0 auto; padding: 2rem 0 3rem; }
 a { color: #9bedcc; text-underline-offset: .2em; }
 .back { text-decoration: none; display: inline-flex; gap: .6em; min-height: 46px; align-items: center; }
 .summary { display: grid; grid-template-columns: minmax(0, 1fr) min(30%, 286px); align-items: center; gap: 7%; margin: 2rem 0 3rem; }
-h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.08; letter-spacing: -.05em; max-width: 13em; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.08; letter-spacing: -.05em; max-width: 13em; text-wrap: balance; }
 p, li { color: #d3dddb; }
 .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
 button, .action { font: inherit; padding: .8rem 1.25rem; font-weight: 650; color: #fffaef; border: 1px solid #688588; border-radius: .9rem; text-decoration: none; cursor: pointer; }

@@ -1,20 +1,51 @@
-# Provare EchoRelay in italiano
+# EchoRelay sul tuo Echo Show
 
-[Apri il test in Silk](https://cxyder.github.io/EchoRelay/?v=2) · [Modello per Alexa](../skill/it-IT.json) · [Come funziona la correzione](CONTESTO.it.md) · [Come leggere il registro](EVIDENCE.md)
+[Apri il pannello in Silk](https://cxyder.github.io/EchoRelay/?v=3) · [Prova il widget Alexa](https://cxyder.github.io/EchoRelay/widget/) · [Codice sorgente](../README.md)
 
-**Parti dal test del microfono.** Bastano l’Echo e quattro secondi. Poi puoi scegliere se provare il modello locale con testo digitato o collegare una skill di sviluppo. Le tre prove sono indipendenti.
+## Parti dallo Show
 
-| Prova | Che cosa puoi verificare | Cosa ti serve |
-| --- | --- | --- |
-| Browser | Se Silk riceve un segnale dal microfono in primo piano | Echo Show con accesso a Internet |
-| Frase locale | Se il modello trova una correzione in tempo | Server Linux con Docker |
-| Skill italiana | Se il servizio riceve la domanda, in quale sessione e con quale testo | Echo Show, server Linux, account Amazon Developer e HTTPS |
+1. Di’ **«Alexa, apri Silk»** e digita `cxyder.github.io/echorelay`. Sul sito originale puoi usare anche le maiuscole. Se vedi ancora il vecchio test, apri [il pannello aggiornato](https://cxyder.github.io/EchoRelay/?v=3).
+2. Quando vedi l’orologio sul lago, tocca **Avvia in locale**. Si aprono il timer visivo e la prova dello schermo. L’Echo esegue il codice nel browser. Per il primo accesso serve Internet. Puoi tenere il PC spento.
+3. Tocca la scritta in basso a destra per leggere cosa ha salvato il browser. Su uno schermo stretto la trovi sotto i pulsanti. Salva nei preferiti, se disponibili, l’indirizzo finale `https://cxyder.github.io/EchoRelay/`. L’indirizzo breve deve prima passare da un’altra pagina e può richiedere la rete.
+4. Se trovi **Installa app**, puoi chiedere al browser di aggiungere l’app web. Conferma nel riquadro di sistema se compare. Se il tasto manca, puoi usare il pannello in Silk. Avviarlo nel browser non installa software di sistema.
 
-EchoRelay è un prototipo diagnostico. La skill legge un codice di controllo e può proporre una parola in base alla frase. Non fornisce risposte generali, non si collega a Dot o Muse e non installa un altro sistema operativo.
+![Orologio e comandi di EchoRelay nel browser](images/panel.png)
 
-## 1. Controlla il microfono senza server
+*Anteprima in Chromium. Il tuo dispositivo può mostrare pulsanti diversi.*
 
-1. Sull’Echo Show di’ **«Alexa, apri Silk»**. Digita `cxyder.github.io/echorelay` nella barra degli indirizzi. Le maiuscole e le minuscole del nome del progetto portano alla stessa pagina. Se vedi una copia precedente, apri [il test v2](https://cxyder.github.io/EchoRelay/?v=2) e verifica la dicitura **Test microfono · v2**. Controlla di aver aperto la pagina sull’Echo, perché la prova misura il dispositivo che la esegue.
+| Cosa leggi | Cosa ha verificato il pannello |
+| --- | --- |
+| Copia offline pronta | Il browser ha confermato i file necessari alla pagina principale. Può rimuoverli per liberare spazio. Il widget e la guida richiedono la rete. |
+| Solo online | Il codice funziona nella scheda aperta. Per riaprirla serve Internet. |
+| Copia da verificare | Il salvataggio non è confermato. Con la rete attiva tocca la scritta e poi **Riprova il salvataggio**. |
+| Installazione confermata | Il browser ha comunicato che ha installato la web app. Alexa mantiene il controllo del sistema. |
+
+Usa l’icona con i cursori per aprire **Impostazioni**. Le quattro parentesi aprono lo schermo intero se disponibile. **Timer** avvia un conto alla rovescia visivo da 5, 15, 25 o 60 minuti. È silenzioso e non può svegliare il dispositivo. Per tornare all’orologio tocca **Azzera**.
+
+## Verifica quanto dura
+
+1. Tieni aperta una sola scheda di EchoRelay. Tocca **Prova 8 ore → Avvia la prova**. Annota l’ora con un altro orologio.
+2. Lascia lo Show fermo. Se torna alla Home, annotalo prima di riaprire Silk. Se il browser ha conservato i dati, trovi **Esito prova** sul pannello.
+3. Dopo otto ore controlla se vedi ancora l’orologio e tocca **Esito prova**. Se il conteggio è ancora in corso, tocca la sua durata.
+4. Per confrontare due prove, ripeti dopo aver attivato **Impostazioni → Tieni acceso**. La richiesta può essere rifiutata o revocata. Lo schermo intero e questa funzione sono indipendenti.
+
+La pagina conta gli aggiornamenti osservati finché rimane in primo piano. Si ferma se viene nascosta, se l’orologio arretra o se mancano aggiornamenti per oltre 30 secondi. Salva un punto di controllo al minuto, se il browser lo permette. Una riapertura dopo un arresto improvviso può perdere l’ultimo minuto. Un esito completo indica che il codice non ha rilevato interruzioni. Serve comunque un controllo a vista. La prova non misura la durata della sessione vocale.
+
+Il pannello memorizza nel browser lo stato di avvio, la scadenza del timer e l’esito dell’ultima prova. I file arrivano da GitHub Pages. Non invia i risultati. In **Impostazioni → Rimuovi dati locali** puoi eliminare i dati e i file offline di EchoRelay. Se hai installato una web app, rimuovi anche l’icona dal dispositivo.
+
+## Il widget sulla Home
+
+Apri [la guida al widget](https://cxyder.github.io/EchoRelay/widget/). Puoi copiare il codice o scaricare il file JSON da un browser. L’editor Amazon permette di inviare un’anteprima temporanea a un dispositivo idoneo. Per installarla devi associarla a una skill e costruire il modello di interazione. La presenza del tuo Show tra i dispositivi selezionabili va verificata. Il progetto non è pubblicato nella galleria Amazon.
+
+Il widget mostra l’ora e ha il suo timer visivo da cinque minuti. L’esecuzione di questi due comandi non richiede un server personale. Se il dispositivo permette l’apertura di URL, mostra anche **Apri EchoRelay**. La Home resta quella di Amazon. Nessuna di queste funzioni abilita il microfono, cambia assistente o trasferisce il contesto di Dot o Muse.
+
+## Esperimenti vocali facoltativi
+
+Il pannello e il widget si possono usare senza il servizio vocale qui sotto. Il test del microfono è separato. Le sezioni da 2 a 7 riguardano il laboratorio con un host Linux. Puoi saltarle se vuoi solo il pannello.
+
+## 1. Diagnostica del microfono
+
+1. Apri [il test del microfono](https://cxyder.github.io/EchoRelay/mic.html) nel browser che vuoi misurare. Verifica che la pagina indichi **Test microfono · v2**.
 2. Lascia libero il microfono, tocca **Avvia il test** e consenti l’accesso se richiesto. Conta da uno a quattro.
 3. Leggi la dicitura sopra il titolo. Ripeti in silenzio per vedere se il rumore di fondo basta a far scattare il test.
 
@@ -47,7 +78,7 @@ Il nome [NotAllowedError](https://developer.mozilla.org/en-US/docs/Web/API/Media
 
 **Un esito negativo non impedisce di provare la skill.** Il sistema Alexa gestisce i propri microfoni separatamente dal browser.
 
-## 2. Scegli un host per le prove successive
+## 2. Scegli un host per il laboratorio vocale
 
 Usa un host Linux sempre acceso con Docker Engine, Git, Compose v2 con supporto per `--wait` e orologio sincronizzato. I test su GitHub usano Linux x86-64. Il modello richiede più risorse della sola dashboard. Per il primo tentativo consigliamo un mini PC o NAS con almeno 8 GB di RAM disponibili e 20 GB di disco libero. È un margine pratico, non una specifica minima verificata. La prova locale ti dice se la tua CPU è abbastanza veloce. Non serve Windows.
 
@@ -97,7 +128,7 @@ sh relay.sh quick passive 15s --context
 
 Se vuoi la sola dashboard usa `sh relay.sh quick passive 15s -`. Alla prima richiesta incolla solo lo Skill ID. Il file `.env` rimane sull’host. Il comando `quick` apre un [tunnel HTTPS temporaneo](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). Cloudflare gestisce il traffico. L’indirizzo e la disponibilità possono cambiare. Se disponi già di un dominio e di un proxy, usa `start` e segui le [istruzioni HTTPS](PROVA.it.md#opzione-con-proxy-proprio).
 
-1. Copia l’intero indirizzo HTTPS stampato dal server, compreso `/alexa`. **GitHub Pages ospita solo il test del microfono.** Il suo URL non può ricevere le richieste della skill.
+1. Copia l’intero indirizzo HTTPS stampato dal server, compreso `/alexa`. **GitHub Pages ospita solo file statici.** Il suo URL non può ricevere le richieste della skill.
 2. In **Build → Endpoint** scegli **HTTPS**, inserisci l’URL nella regione predefinita e seleziona l’opzione wildcard per un certificato `*.trycloudflare.com`. Salva.
 3. In **Test** attiva **Development**. Verifica che la skill di sviluppo sia abilitata sull’account dell’Echo e che la lingua sia italiano. Non serve pubblicarla sullo store.
 4. Di’ **«Alexa, apri pannello vocale»**. Annota l’ID di otto caratteri. Al termine della risposta avvia un cronometro indipendente.
@@ -136,16 +167,8 @@ sh relay.sh stop
 
 Il comando chiude anche il tunnel e spegne il modello. Conserva i pesi e il registro nei volumi Docker. Quando concludi le prove, disattiva **Development** nella console ed elimina o sostituisci l’endpoint temporaneo. Evita di condividere il database, l’URL, screenshot con identificativi o frasi personali.
 
-## Se vuoi proprio sostituire Alexa
+## Puoi sostituire Alexa sullo Show 8?
 
-L’[elenco dei modelli di Echo Dot Assist](https://github.com/Gamer92000/echo-dot-assist/blob/main/devices/MODELS.md) distingue l’Echo Show 8 di terza generazione, R85SD6, dalle prime due. Al momento della verifica la terza generazione non è supportata. Un fork della skill non installa software sul dispositivo.
+Per lo Show 8 di terza generazione, R85SD6, non abbiamo verificato un percorso ufficiale che consenta a una pagina Silk di installare un servizio di sistema o di leggere i microfoni riservati ad Alexa. [Amazon descrive un widget](https://developer.amazon.com/en-US/docs/alexa/alexa-presentation-language/about-widgets-and-apl.html) come un pacchetto APL collegato a una skill. L’installazione di una [web app](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing) dipende dal browser. Entrambe restano soggette ai permessi del dispositivo.
 
-Se Silk dà **Segnale**, il passo successivo è verificare la trascrizione di un campione volontario in primo piano. La pagina pubblicata si limita a misurare il livello audio. Non sostituisce Alexa, neppure se il test riesce.
-
-Se vuoi togliere Amazon dal percorso vocale e puoi usare il microfono di un vecchio telefono Android, esiste una strada separata. Il telefono raccoglie la voce. Puoi usare l’Echo come pannello finché resta visibile.
-
-1. Su un’istanza compatibile di Home Assistant installa e avvia **Whisper** per la trascrizione libera e **Piper** per la voce. Abbinali tramite l’integrazione Wyoming. Le [istruzioni ufficiali per la voce locale](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/) descrivono i requisiti della piattaforma.
-2. In **Impostazioni → Assistenti vocali** crea un assistente italiano, scegli il motore di conversazione e seleziona Whisper e Piper in italiano. Per domande generali puoi valutare [l’integrazione Ollama](https://www.home-assistant.io/integrations/ollama/) con un suo server locale. L’istanza privata di EchoRelay è isolata e serve solo a scegliere correzioni.
-3. Sul telefono prova prima Assist con il pulsante. Se vuoi attivarlo a voce, segui la [procedura Android](https://www.home-assistant.io/voice_control/android/). La funzione è sperimentale, richiede Assist come assistente predefinito e aumenta il consumo di batteria.
-
-Questa configurazione non trasferisce il contesto di Dot o Muse. Non richiede di modificare il firmware dell’Echo.
+La skill vocale riceve comandi già interpretati da Amazon. Il modello facoltativo può proporre una correzione sul testo disponibile. Non recupera l’audio originale e non sostituisce la trascrizione di Alexa.

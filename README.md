@@ -1,28 +1,41 @@
 # EchoRelay
 
-**Can an Echo Show still route a question to the same skill after eight quiet hours?**
+**A touch panel for Echo Show, with a matching Alexa widget.** Start in Silk. No computer, personal server, subscription or API key is needed to run the panel.
 
-[Apri il test del microfono · Start the test](https://cxyder.github.io/EchoRelay/?v=2) · [Guida italiana passo per passo](docs/INIZIA.it.md) · [Local model](docs/CONTESTO.it.md) · [Evidence](docs/EVIDENCE.md) · [CI](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
+[Apri EchoRelay](https://cxyder.github.io/EchoRelay/?v=3) · [Widget per Alexa](https://cxyder.github.io/EchoRelay/widget/) · [Guida in italiano](docs/INIZIA.it.md) · [Tests](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
 
-EchoRelay measures three things separately. Can the browser hear sound? Does Alexa still route a spoken question to your skill after a long pause? Can a local language model recover a misheard word from the surrounding sentence? The first voice model is Italian. The reference hardware is a stock Echo Show 8 (3rd generation).
+![EchoRelay showing local time, timer controls and the eight-hour test](docs/images/panel.png)
 
-| Browser microphone check | Optional local inference |
-| --- | --- |
-| ![EchoRelay microphone test in a browser before pressing Start](docs/images/silk.png) | ![An Italian question with a split word and the proposed correction shown separately](docs/images/context.png) |
+*Chromium preview at 960 × 600. Installation, offline reopening and screen lifetime on a physical Echo Show 8 (3rd generation) are unverified.*
 
-*The browser is running in Chromium. The native APL panel uses synthetic text in Amazon’s reference renderer. A physical Echo Show trial is still pending.*
+## Start on the display
 
-## Try the microphone first
+1. Open Silk and enter [cxyder.github.io/echorelay](https://cxyder.github.io/echorelay/). The [short links](https://github.com/Cxyder/cxyder.github.io) handle capitalization on the original site. Bookmark the **final** address after the redirect.
+2. Tap **Avvia in locale**. The clock and visual timer run on the device. **Copia offline pronta** means the browser confirmed a complete cached copy. **Solo online** means the panel needs the network to reopen. Browsers can evict cached data.
+3. Look under **Impostazioni** for **Installa app**. The button appears only when the browser exposes a web app installation request. Installation, saving a copy and opening in full screen are separate operations. Amazon decides when a device returns to the Home screen.
+4. To measure foreground time, select **Prova 8 ore** and **Avvia la prova**. Leave the screen alone. Optionally compare a second trial with **Tieni acceso** enabled. Verify the panel visually when you return.
 
-Open [cxyder.github.io/echorelay](https://cxyder.github.io/echorelay/) **on the Echo** in Silk. On the original site, [capitalization aliases](https://github.com/Cxyder/cxyder.github.io) all lead to the same test. Forks can use their exact Pages URL. Tap **Avvia il test**, allow microphone access if prompted and count aloud to four. Repeat in silence to check background noise. No setup, host or Amazon developer account is required for this test.
+The panel records its last observed foreground time, checks for hidden pages, reloads and gaps over 30 seconds, and stops at the first interruption it detects. A successful checkpoint cannot prove continuous physical visibility. The countdown is silent and never sends an alarm in the background.
 
-- **Segnale** means measurable sound reached the page. It does not prove speech quality, background capture or wake-word support.
-- **Silenzio** means there was a track with too little signal. **Solo accesso** means the browser provided a track without a usable measurement.
-- **Bloccato**, **API assente** and **Assente** distinguish denied access, a missing browser API and a missing audio input. Version 2 shows the browser's error and permission state before and after the request, when available. A granted site permission alone does not establish that the operating system let the browser open an audio track. See [permission troubleshooting](docs/INIZIA.it.md#se-hai-accettato-il-microfono-ma-silk-lo-nega).
+## Add a widget
 
-The static page requests audio only after a tap. It never uploads or saves audio. The skill uses a separate Amazon-managed path and may work even when the browser test fails.
+The [widget page](https://cxyder.github.io/EchoRelay/widget/) provides the APL document, a package manifest and step-by-step installation instructions. The clock and five-minute visual timer use local APL expressions. They do not call the voice service. On devices that expose [OpenURL](https://developer.amazon.com/en-US/docs/alexa/alexa-presentation-language/apl-open-url-command.html), a tap requests the panel. Others show its address. Timer state is separate from the web app and can reset when the widget reloads.
 
-## What you can test
+[Amazon’s preview](https://developer.amazon.com/en-US/docs/alexa/alexa-presentation-language/create-and-manage-widgets.html) requires a developer account. [Installing a development widget](https://developer.amazon.com/en-US/docs/alexa/alexa-presentation-language/test-widget.html) requires a linked skill, a built interaction model and an eligible device. EchoRelay is not available in Amazon’s public widget gallery. On Echo Show 8, Amazon describes [widget shortcuts](https://developer.amazon.com/en-US/docs/alexa/alexa-presentation-language/about-widgets-and-apl.html) on the Home screen. The widget cannot replace the Home screen, take over the wake word or access microphone recordings.
+
+## Host your own copy
+
+Publish the contents of `docs/` as a static HTTPS site. A public GitHub fork can use **Settings → Pages → Deploy from a branch → main → /docs**. Use the exact URL GitHub supplies, including its case and trailing slash. The app manifest, service worker and cache are scoped to that directory. No build step or npm installation is required to serve it.
+
+GitHub Pages serves the files. The panel sends no telemetry, audio or trial records. Browser storage can contain an activation flag, the timer deadline, trial times and a reason for stopping. Sites on the same origin can share browser storage. **Impostazioni → Rimuovi dati locali** removes only this panel’s saved state, file cache and service worker. Remove an installed web app or Alexa widget separately using the device controls.
+
+## Optional voice experiments
+
+The following tools are independent from the touch app. The [microphone diagnostic](https://cxyder.github.io/EchoRelay/mic.html) remains available for testing other devices. It requests a four-second sample only after a tap, measures the signal locally and stops the track. [A permission prompt alone](docs/INIZIA.it.md#se-hai-accettato-il-microfono-ma-silk-lo-nega) does not establish access to audio.
+
+The Italian development skill and local correction model below need a separate host. The skill explores whether an Echo Show can still route a question to the same skill after eight quiet hours.
+
+### What the skill measures
 
 - **Display.** Compare an APL duration hint with a second trial that adds one bounded screen lock. Both use a local clock. No background pings or automatic relaunches.
 - **Voice routing.** Ask the displayed question without naming the skill. Compare the session, document token when available, time of the first command and the four digits spoken by EchoRelay.
@@ -30,7 +43,7 @@ The static page requests audio only after a tap. It never uploads or saves audio
 
 Amazon [documents up to 30 additional seconds](https://developer.amazon.com/en-US/docs/alexa/custom-skills/manage-skill-session-and-session-attributes.html) for a follow-up with the microphone closed on screen devices. Start with a **15-second control**. Longer intervals test what happens outside that window. Alexa can dismiss the panel, answer the question itself or close the session. A screen that remains visible proves only what you see at that moment. The experiment records each signal independently. It never keeps the microphone open.
 
-## Try it without an Amazon account
+### Run the voice demo without an Amazon account
 
 Run the demo on a Linux host with Git, Docker Engine and Docker Compose v2 with `--wait` support.
 
@@ -54,7 +67,7 @@ sh relay.sh benchmark
 
 The benchmark uses 40 synthetic Italian inputs. A [second check](test/local-session.mjs) exercises 18 simulated skill sessions. See the [CPU test run](https://github.com/Cxyder/EchoRelay/actions/runs/52612784758) and [limits of these development examples](docs/CONTESTO.it.md#risultati-riproducibili). EchoRelay uses a prebuilt Italian lexicon and short inflection rules to generate up to two alternatives per phrase. The local model can select one or keep the original. It cannot issue commands. Short, ambiguous, missing or slow responses may yield no suggestion. See the [Italian guide](docs/CONTESTO.it.md) for limitations and reporting. Run `sh relay.sh stop` when done.
 
-## Run it on an Echo Show
+### Connect the optional voice experiment
 
 1. Use the same Amazon account as the device to create a [free developer account](https://developer.amazon.com/en-US/docs/alexa/ask-overviews/create-developer-account.html). Create a **Custom** skill with your own hosting and locale **Italian (IT)**. Enable **Alexa Presentation Language**.
 2. Paste [skill/it-IT.json](skill/it-IT.json) into the interaction model JSON editor, save and build. Copy your Skill ID.
@@ -93,7 +106,7 @@ sh relay.sh report --json 32db91a7
 
 `corroborated-at-checkpoint` requires the expected first command after the target, matching session, no conflicting document or earlier end/relaunch, and a consistent manual observation. An unavailable document token stays unknown. Recognition accuracy is reported separately. `unconfirmed` includes reasons. See the [evidence guide](docs/EVIDENCE.md) and [share a redacted hardware result](https://github.com/Cxyder/EchoRelay/issues/new?template=hardware.yml).
 
-## Cost and privacy
+### Cost and privacy for the voice experiment
 
 No AWS account, Home Assistant installation, paid AI API, central EchoRelay service or Windows process is required. With existing hardware and Internet access, the demo and temporary tunnel path are designed for $0 in additional service fees. Hardware, connectivity, power and any hosting you choose are yours.
 
@@ -103,6 +116,8 @@ The SQLite volume stores trial identifiers, pseudonymous correlation keys, timin
 
 ## Development
 
+- The browser app lives in `docs/app/`. The timer and trial model, device APIs, offline storage, view and controller are independent modules. Run `node tools/check-app.mjs` with Chrome to check touch, offline and fallback behavior. Increment the cache revision in `docs/sw.js` whenever a cached file changes. The worker installs a full revision and waits for older tabs to close.
+- The [self-contained APL document](docs/widget/EchoRelay.json) can be uploaded directly to the Alexa widget editor. The [example metadata](docs/widget/manifest.json) belongs in the editor’s package manifest. Amazon creates the presentation template.
 - `src/model/` owns vocabulary, trial storage and evidence rules. `src/controller.mjs` routes requests. `src/view/` generates APL and speech. `src/http.mjs` checks identity, freshness and the Amazon signature before dispatch.
 - With Node.js 24, run `npm ci --ignore-scripts`, `npm test` and `npm run demo`. Run `npm run model` after changing the example vocabulary. Use a [private vocabulary](docs/WORDS.it.md) for your own words.
 - `npm run preview` uses Playwright, Chrome and Amazon's [APL Web Viewhost](https://github.com/alexa/apl-viewhost-web). Set `CHROME_PATH` if necessary. Only the test runner fetches the pinned reference bundle. Screenshots use a fallback font and live under `artifacts/`.
@@ -110,4 +125,4 @@ The SQLite volume stores trial identifiers, pseudonymous correlation keys, timin
 - GitHub Actions checks the interaction model, runs the test suite, starts the container on Linux and renders twelve APL states at three viewport sizes. It never contacts a personal Echo or opens a tunnel. Routine CI uses test doubles for inference. Run the separate benchmark for real CPU timings.
 - EchoRelay's code is MIT. The optional [dictionary-it](https://www.npmjs.com/package/dictionary-it) data package is GPL-3.0 and lives under `lexicon/` when installed. Keep the upstream license with the data. The model and runtime have their own licenses.
 
-This prototype does not connect to ChatGPT Dot or Muse, change firmware or replace Alexa. Its purpose is to establish what the stock device can actually do before adding an agent.
+This prototype does not connect to ChatGPT Dot or Muse, change firmware or replace Alexa. The native widget and browser panel run independently of the optional speech experiments.

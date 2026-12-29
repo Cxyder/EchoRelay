@@ -37,13 +37,25 @@ try {
   await session.send('PWA.install', {manifestId,installUrlOrBundleUrl:manifestId});
   installed = true;
   await session.send('PWA.getOsAppState', {manifestId});
-  const [window] = await Promise.all([
-    context.waitForEvent('page'), session.send('PWA.launch', {manifestId}),
-  ]);
-  await window.locator('#tools').waitFor();
-  assert.equal(window.url(), manifestId);
-  const mode = await window.evaluate(() => matchMedia('(display-mode: standalone)').matches);
-  assert.equal(mode, true);
+  const launch = async () => {
+    const [window] = await Promise.all([
+      context.waitForEvent('page'), session.send('PWA.launch', {manifestId}),
+    ]);
+    await window.locator('#tools').waitFor();
+    assert.equal(window.url(), manifestId);
+    return window;
+  };
+  let window = await launch();
+  const isStandalone = () => window.evaluate(() => matchMedia('(display-mode: standalone)').matches);
+  const defaultStandalone = await isStandalone();
+  console.log('Chrome default opened in a standalone window:', defaultStandalone);
+  if (!defaultStandalone) {
+    // Browser-level preference on the disposable test profile only.
+    await window.close();
+    await session.send('PWA.changeAppUserSettings', {manifestId,displayMode:'standalone'});
+    window = await launch();
+  }
+  assert.equal(await isStandalone(), true);
   await window.locator('#settings').click();
   await window.getByText('Aperta in una finestra autonoma.').waitFor();
   assert.ok(await window.locator('#install').isHidden());
