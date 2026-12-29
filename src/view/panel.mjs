@@ -57,6 +57,7 @@ function running(trial, highlight) {
   const target = trial.minutes * 60_000;
   const label = trial.mode === 'held' ? 'B   ·   Attesa estesa' : 'A   ·   Attesa passiva';
   const ask = "$" + "{elapsedTime >= " + target + " ? 'ORA PRONUNCIA' : 'ALLA FINE PRONUNCIA'}";
+  const prompt = trial.word ? 'Alexa, cosa significa ' + plain(trial.word) + '?' : 'Alexa, qual è il codice del pannello?';
   return [
     gap(),
     row([text('TEMPO DAL CARICAMENTO', 3.1, { color: highlight, fontWeight: 'bold' }),
@@ -68,7 +69,7 @@ function running(trial, highlight) {
     line(),
     box([
       text(ask, 2.9, { color: highlight, fontWeight: 'bold' }),
-      text('Alexa, qual è il codice del pannello?', 5.3, { width: '100%', spacing: '0.8vh', maxLines: 2 }),
+      text(prompt, prompt.length > 49 ? 4.2 : 5.3, { width: '100%', spacing: '0.8vh', maxLines: 2 }),
     ], { height: '22vh', justifyContent: 'center' }),
   ];
 }
@@ -88,11 +89,25 @@ function plain(value) {
   const safe = value.normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim()
     .replace(/[^\p{L}\p{M}\p{N} .,;:!?'"’()/-]/gu, '·');
   const letters = Array.from(safe);
-  return (letters.length > 45 ? letters.slice(0, 44).join('') + '…' : safe) || '—';
+  return (letters.length > 76 ? letters.slice(0, 75).join('') + '…' : safe) || '—';
 }
 
 function result(trial, kind, reading, highlight) {
   const matched = kind === 'probe' && trial.same;
+  if (kind === 'meaning' && trial.same) {
+    const value = plain(reading.raw);
+    return [
+      gap(), text('TESTO RICEVUTO DA ALEXA', 3.1, { color: highlight, fontWeight: 'bold' }),
+      text(value, value.length > 23 ? 5.2 : 8.6, { width: '100%', height: '22vh', maxLines: 3, fontWeight: 'bold' }),
+      text(diagnosis[reading.kind] + (reading.name ? '   ·   ' + plain(reading.name) : ''), 3.8, {
+        width: '100%', maxLines: 2, color: muted,
+      }),
+      gap(), line(),
+      row([box([text('CODICE DEL PANNELLO', 2.9, { color: highlight, fontWeight: 'bold' }),
+        text('Stessa sessione   ·   ' + duration(trial.elapsed), 3.8, { spacing: '1vh' })]),
+        gap(), text(trial.code, 9.2, { fontWeight: 'bold' })], { height: '22vh' }),
+    ];
+  }
   const message = matched ? 'CODICE DEL PANNELLO' :
     (reading ? 'TESTO RICEVUTO DA ALEXA' : 'PANNELLO VOCALE');
   const value = matched ? trial.code : (reading ? plain(reading.raw) :
@@ -103,8 +118,8 @@ function result(trial, kind, reading, highlight) {
     (reading?.name ? 'Parola associata   ·   ' + plain(reading.name) : 'Alexa, prova parola diorama');
   return [
     gap(), text(message, 3.1, { color: highlight, fontWeight: 'bold' }),
-    text(value, matched ? 20 : (value.length > 24 ? 6.1 : 8.6), {
-      id: 'result', width: '100%', height: '26vh', maxLines: 2, fontWeight: 'bold',
+    text(value, matched ? 20 : (value.length > 24 ? 5.4 : 8.6), {
+      id: 'result', width: '100%', height: '26vh', maxLines: 3, fontWeight: 'bold',
     }),
     text(detail, 3.8, { color: muted, width: '100%', maxLines: 2 }), gap(), line(),
     text(prompt, prompt.length > 42 ? 3.8 : 4.8, { height: '22vh', width: '100%', maxLines: 2 }),

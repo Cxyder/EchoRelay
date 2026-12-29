@@ -3,6 +3,7 @@ services:
     build: .
     environment:
       ALEXA_SKILL_ID: ${ALEXA_SKILL_ID:-}
+      TRIAL_WORD: ${TRIAL_WORD:-}
       TRIAL_MODE: ${TRIAL_MODE:-passive}
       TRIAL_MINUTES: ${TRIAL_MINUTES:-1}
     ports:
@@ -17,7 +18,7 @@ services:
   # Optional short-lived HTTPS ingress. The default stack opens no tunnel.
   tunnel:
     profiles: [quick]
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
     command: tunnel --no-autoupdate --url http://relay:8080
     depends_on:
       relay:

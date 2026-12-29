@@ -10,12 +10,12 @@ export function openJournal(filename) {
   db.exec('CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
   db.exec('CREATE TABLE IF NOT EXISTS trials (' +
     'id TEXT PRIMARY KEY, subject TEXT NOT NULL, session TEXT NOT NULL, started INTEGER NOT NULL, ' +
-    'code TEXT NOT NULL, mode TEXT NOT NULL, minutes INTEGER NOT NULL, display INTEGER NOT NULL)');
+    'code TEXT NOT NULL, mode TEXT NOT NULL, minutes INTEGER NOT NULL, display INTEGER NOT NULL, target TEXT NOT NULL)');
   db.exec('CREATE INDEX IF NOT EXISTS lookup ON trials(subject, started DESC)');
   db.exec('CREATE TABLE IF NOT EXISTS events (' +
     'seq INTEGER PRIMARY KEY, trial TEXT NOT NULL REFERENCES trials(id) ON DELETE CASCADE, ' +
     'at INTEGER NOT NULL, kind TEXT NOT NULL, same INTEGER NOT NULL, fresh INTEGER, ' +
-    'document TEXT NOT NULL, resolution TEXT, reason TEXT)');
+    'document TEXT NOT NULL, resolution TEXT, reason TEXT, comparison TEXT)');
   db.exec('CREATE INDEX IF NOT EXISTS by_trial ON events(trial, seq)');
   db.exec('CREATE TABLE IF NOT EXISTS receipts (key TEXT PRIMARY KEY, at INTEGER NOT NULL)');
   db.exec('CREATE TABLE IF NOT EXISTS notes (trial TEXT PRIMARY KEY REFERENCES trials(id) ON DELETE CASCADE, ' +
@@ -29,7 +29,7 @@ export function openJournal(filename) {
     db.prepare('DELETE FROM trials WHERE started < ?').run(now - WEEK);
   }
 
-  function record(envelope, now, kind, resolution, settings) {
+  function record(envelope, now, kind, reading, settings) {
     const { request, session, context } = envelope;
     const system = context.System;
     const subject = digest('subject', system.application.applicationId, system.user.userId, system.device.deviceId);
@@ -43,9 +43,9 @@ export function openJournal(filename) {
         return { duplicate: true };
       }
       if (kind === 'launch') {
-        db.prepare('INSERT INTO trials VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+        db.prepare('INSERT INTO trials VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
           randomBytes(4).toString('hex'), subject, sessionKey, now, String(randomInt(1000, 10000)),
-          settings.mode, settings.minutes, Number(settings.display),
+          settings.mode, settings.minutes, Number(settings.display), settings.wordId ? digest('word', settings.wordId) : '',
         );
       }
       // A new one-shot request can explain a failed trial. Never give it
@@ -61,9 +61,14 @@ export function openJournal(filename) {
       const document = !token ? 'unknown' : token === 'trial-' + trial.id ? 'match' : 'different';
       const reasons = ['USER_INITIATED', 'ERROR', 'EXCEEDED_MAX_REPROMPTS'];
       const reason = kind === 'end' && reasons.includes(request.reason) ? request.reason : null;
-      db.prepare('INSERT INTO events(trial, at, kind, same, fresh, document, resolution, reason) ' +
-        'VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(trial.id, now, kind, Number(same),
-          typeof session.new === 'boolean' ? Number(session.new) : null, document, resolution ?? null, reason);
+      let comparison = null;
+      if (kind === 'meaning' && trial.target) {
+        comparison = !reading?.id ? 'unresolved'
+          : digest('word', reading.id) === trial.target ? 'match' : 'different';
+      }
+      db.prepare('INSERT INTO events(trial, at, kind, same, fresh, document, resolution, reason, comparison) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(trial.id, now, kind, Number(same),
+          typeof session.new === 'boolean' ? Number(session.new) : null, document, reading?.kind ?? null, reason, comparison);
       db.exec('COMMIT');
       return { id: trial.id, code: same ? trial.code : null, same, document,
         mode: trial.mode, minutes: trial.minutes, elapsed: now - trial.started };
@@ -76,11 +81,11 @@ export function openJournal(filename) {
   // This interface is local to the container. No report URL is exposed.
   function list(now, id) {
     cleanup(now);
-    const trials = db.prepare('SELECT id, started, code, mode, minutes, display FROM trials ' +
+    const trials = db.prepare("SELECT id, started, code, mode, minutes, display, CASE WHEN target='' THEN 'probe' ELSE 'meaning' END AS prompt FROM trials " +
       'WHERE ? IS NULL OR id=? ORDER BY started DESC, rowid DESC LIMIT 50').all(id ?? null, id ?? null);
     return trials.map(trial => ({
       ...trial,
-      events: db.prepare('SELECT at, kind, same, fresh, document, resolution, reason ' +
+      events: db.prepare('SELECT at, kind, same, fresh, document, resolution, reason, comparison ' +
         'FROM events WHERE trial=? ORDER BY seq').all(trial.id),
       note: db.prepare('SELECT screen, invocation, spoken, observedAt FROM notes WHERE trial=?').get(trial.id) ?? null,
     }));

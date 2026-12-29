@@ -7,7 +7,7 @@ process.umask(0o077);
 const config = configuration(process.env);
 const vocabulary = loadWords();
 const journal = openJournal(config.filename);
-const handle = controller({ journal, vocabulary, mode: config.mode, minutes: config.minutes });
+const handle = controller({ journal, vocabulary, word: config.word, mode: config.mode, minutes: config.minutes });
 const server = endpoint(config.skill, handle);
 server.listen(8080, '0.0.0.0', () => {
   console.log('EchoRelay listening on :8080 · ' + config.mode + ' · ' + config.minutes + ' min');

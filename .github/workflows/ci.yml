@@ -57,5 +57,6 @@ jobs:
           docker compose down -v
       - name: Check the optional tunnel image without creating a tunnel
         run: |
-          docker pull cloudflare/cloudflared:latest
-          docker run --rm --network none cloudflare/cloudflared:latest version
+          image=$(docker compose --profile quick config --images | grep '^cloudflare/cloudflared:')
+          docker pull "$image"
+          docker run --rm --network none "$image" version

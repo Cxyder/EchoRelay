@@ -3,11 +3,12 @@ import { panel } from './panel.mjs';
 const digits = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove'];
 
 function say(kind, trial, reading) {
-  if (kind === 'launch') return 'Prova avviata. Attendi prima di chiedere il codice del pannello.';
-  if (kind === 'probe' && trial.same) {
-    return 'Codice del pannello. ' + [...trial.code].map(digit => digits[Number(digit)]).join(', ') + '.';
+  if (kind === 'launch') return 'Prova avviata. Al termine, pronuncia la domanda sullo schermo.';
+  if (['probe', 'meaning'].includes(kind) && trial.same) {
+    const code = [...trial.code].map(digit => digits[Number(digit)]).join(', ');
+    return 'Codice del pannello. ' + code + '.' + (reading ? ' ' + say('word', trial, reading) : '');
   }
-  if (kind === 'probe') return 'La domanda è arrivata in una sessione diversa. Apri pannello vocale per una nuova prova.';
+  if (['probe', 'meaning'].includes(kind)) return 'La domanda è arrivata in una sessione diversa. Apri pannello vocale per una nuova prova.';
   if (reading?.kind === 'ambiguous') return 'Più risultati. Non ho scelto una parola.';
   if (reading?.kind === 'missing') return 'Alexa non ha passato le parole alla skill.';
   if (reading?.kind === 'free') return 'Frase ricevuta senza correzioni.';

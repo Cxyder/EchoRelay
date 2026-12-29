@@ -8,7 +8,7 @@ export function configuration(env) {
     throw Error('Set ALEXA_SKILL_ID to your custom skill ID');
   }
   return {
-    skill, mode: env.TRIAL_MODE ?? 'passive', minutes: Number(env.TRIAL_MINUTES ?? '480'),
+    skill, word: env.TRIAL_WORD?.trim() || null, mode: env.TRIAL_MODE ?? 'passive', minutes: Number(env.TRIAL_MINUTES ?? '480'),
     filename: env.DB_PATH || './echorelay.sqlite',
   };
 }

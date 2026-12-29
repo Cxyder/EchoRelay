@@ -17,6 +17,8 @@ const trial = { id: '32db91a7', code: '4172', mode: 'held', minutes: 480, same: 
 const cases = {
   wait: panel(trial, 'launch'),
   passive: panel({ ...trial, mode: 'passive' }, 'launch'),
+  natural: panel({ ...trial, word: 'diorama' }, 'launch'),
+  meaning: panel(trial, 'meaning', { kind: 'alias', raw: 'dio ramo', name: 'diorama' }),
   code: panel(trial, 'probe'),
   alias: panel(trial, 'word', { kind: 'alias', raw: 'dio ramo', name: 'diorama' }),
   control: panel(trial, 'question', {kind: 'free', raw: 'La mia domanda è come si costruisce un diorama?'}),
@@ -30,6 +32,8 @@ try {
   for (const [width, height] of [[1280, 800], [960, 600], [800, 480]]) {
     const page = await browser.newPage({ viewport: { width, height }, offline: true });
     const errors = [];
+    let clock = Date.parse('2026-01-03T22:30:00Z');
+    await page.clock.setFixedTime(clock);
     page.on('pageerror', e => errors.push(e.message));
     // The device font is proprietary. The offline preview intentionally renders
     // the sans-serif fallback and never fetches fonts, imagery or third-party assets.
@@ -65,14 +69,23 @@ try {
         await renderer.init();
       }, { width, height, doc: directive.document });
       await page.waitForFunction(() => document.body.innerText.includes('EchoRelay'), null, {timeout: 5000});
-      if (name === 'wait') await page.waitForFunction(() => /00:00:0[1-9]/.test(document.body.innerText), null, {timeout: 5000});
+      if (['wait', 'passive', 'natural'].includes(name)) {
+        const half = name === 'natural' ? 8 * 3600 + 34 : 4 * 3600 + 12 * 60 + 30;
+        clock += half * 1000;
+        await page.clock.setFixedTime(clock);
+        await page.waitForFunction(expected => document.body.innerText.includes(expected),
+          name === 'natural' ? '08:00:34' : '04:12:30', {timeout: 5000});
+      }
       const result = await page.evaluate(() => ({ text: document.body.innerText, errors: window.presentationErrors }));
       console.log(width, name, result.text.replace(/\s+/g,' '));
       await page.screenshot({path: 'artifacts/' + name + '-' + width + '.png'});
       assert.deepEqual(errors.concat(result.errors), []);
       assert.match(result.text, /32DB91A7/);
       if (name === 'code') assert.match(result.text, /4172/);
-      if (name === 'alias') assert.match(result.text, /dio ramo[\s\S]*diorama/);
+      if (['alias','meaning'].includes(name)) assert.match(result.text, /dio ramo[\s\S]*diorama/);
+      if (name === 'control') assert.match(result.text, /diorama\?/);
+      if (name === 'natural') assert.match(result.text, /ORA PRONUNCIA[\s\S]*cosa significa diorama/);
+      if (name === 'meaning') assert.match(result.text, /4172/);
       if (name === 'wait' || name === 'passive') assert.match(result.text, /codice del pannello/);
     }
     await page.close();

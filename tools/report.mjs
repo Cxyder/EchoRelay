@@ -23,11 +23,12 @@ try {
   if (json) console.log(JSON.stringify(rows, null, 2));
   else if (!rows.length) console.log('Nessuna prova ricevuta negli ultimi 7 giorni.');
   else for (const r of rows) {
-    console.log('\n' + r.id + '   ' + r.startUtc + '   ' + r.mode + '   ' + r.targetMinutes + ' min');
+    console.log('\n' + r.id + '   ' + r.startUtc + '   ' + r.mode + '   ' + r.targetMinutes + ' min   ' + r.prompt);
     for (const e of r.events) {
       console.log('  +' + e.elapsedSeconds + 's   ' + e.kind +
         '   session=' + (e.same ? 'same' : 'other') + '   document=' + e.document +
-        (e.resolution ? '   word=' + e.resolution : '') + (e.reason ? '   ' + e.reason : ''));
+        (e.resolution ? '   word=' + e.resolution : '') +
+        (e.comparison ? '   target=' + e.comparison : '') + (e.reason ? '   ' + e.reason : ''));
     }
     console.log('  ' + r.outcome + (r.barriers.length ? '   ' + r.barriers.join(', ') : ''));
   }

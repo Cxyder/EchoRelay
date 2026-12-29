@@ -25,6 +25,11 @@ export function interactionModel(vocabulary) {
             samples: ['prova parola {termine}', 'verifica parola {termine}', 'prova la parola {termine}', 'verifica il termine {termine}'],
           },
           {
+            name: 'MeaningIntent',
+            slots: [{ name: 'termine', type: 'PROBE_WORD' }],
+            samples: ['cosa significa {termine}', 'che cosa significa {termine}', 'cosa vuol dire {termine}', 'qual è il significato di {termine}'],
+          },
+          {
             name: 'QuestionIntent',
             slots: [{ name: 'frase', type: 'AMAZON.SearchQuery' }],
             samples: ['prova libera {frase}', 'la mia domanda è {frase}', 'trascrivi la frase {frase}'],

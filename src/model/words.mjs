@@ -28,6 +28,13 @@ export class Vocabulary {
     }
   }
 
+  word(id) {
+    if (!id) return null;
+    const word = this.#byId.get(id);
+    if (!word) throw Error('TRIAL_WORD must be an ID from vocabulary.json');
+    return word;
+  }
+
   toSlotValues() {
     return [...this.#byId.values()].map(({ id, name, aliases }) => ({
       id, name: { value: name, ...(aliases.length ? { synonyms: aliases } : {}) },
@@ -59,7 +66,7 @@ export class Vocabulary {
 }
 
 export function hear(intent, vocabulary) {
-  if (intent.name === 'WordIntent') return vocabulary.resolve(intent.slots?.termine);
+  if (['WordIntent', 'MeaningIntent'].includes(intent.name)) return vocabulary.resolve(intent.slots?.termine);
   if (intent.name === 'QuestionIntent') {
     const raw = intent.slots?.frase?.value;
     // SearchQuery is the control condition. Do not repair free text silently.

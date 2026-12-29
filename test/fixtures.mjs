@@ -14,7 +14,7 @@ export function rig(t, options = {}) {
   let handle;
   function setup() {
     journal = openJournal(db);
-    handle = controller({ journal, vocabulary: loadWords(), mode, minutes, now: () => clock });
+    handle = controller({ journal, vocabulary: loadWords(), mode, minutes, word: options.word, now: () => clock });
   }
   setup();
   t.after(() => journal.close());
