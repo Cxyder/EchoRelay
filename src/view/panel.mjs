@@ -1,0 +1,146 @@
+// Device-native APL. Nothing on a timer calls the server.
+const paper = '#F2F4F1';
+const ink = '#0F191D';
+const muted = '#B1C1C3';
+const mint = '#85E0BF';
+const amber = '#FFCE85';
+const blue = '#A5C9FF';
+const stroke = '#34464C';
+const box = (items, options = {}) => ({ type: 'Container', items, ...options });
+const text = (value, size, options = {}) => ({
+  type: 'Text', text: value, fontSize: size + 'vh', color: paper,
+  maxLines: 1, textAlignVertical: 'center', ...options,
+});
+const line = () => ({ type: 'Frame', height: '1dp', width: '100%', backgroundColor: stroke });
+const gap = () => ({ type: 'Frame', grow: 1, height: 0, width: 0 });
+const row = (items, options) => box(items, {
+  width: '100%', direction: 'row', alignItems: 'center', ...options,
+});
+
+const elapsedText = "$" + "{Time.format('HH:mm:ss', elapsedTime)}";
+
+export function duration(ms) {
+  const secs = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(secs / 3600), Math.floor(secs / 60) % 60, secs % 60]
+    .map(v => String(v).padStart(2, '0')).join(':');
+}
+
+function mark(color) {
+  return box([2.6, 4.8, 6.4, 3.8, 2].map((h, i) => ({
+    type: 'Frame', backgroundColor: color, width: '0.72vh', height: h + 'vh',
+    borderRadius: '0.36vh', spacing: i ? '0.55vh' : 0,
+  })), { direction: 'row', alignItems: 'center' });
+}
+
+function heading(ref, highlight) {
+  return row([mark(highlight), text('EchoRelay', 4.3, { fontWeight: 'bold', spacing: '1.6vh' }),
+    gap(), text('PROVA   ' + ref.toUpperCase(), 3.2, { color: muted, fontWeight: 'medium' })],
+  { height: '13vh' });
+}
+
+function track(target, highlight) {
+  // 24 segments fill with local time. No handleTick, SendEvent or synthetic taps.
+  return row(Array.from({ length: 24 }, (_, i) => ({
+    type: 'Frame', height: '1.1vh', grow: 1, width: 0, spacing: i ? '0.52vw' : 0,
+    backgroundColor: "$" + "{elapsedTime >= " + Math.floor((i + 1) * target / 24) +
+      " ? '" + highlight + "' : '" + stroke + "'}",
+  })), { height: '5vh' });
+}
+
+function formatMinutes(total) {
+  const minutes = total % 60;
+  const hours = Math.floor(total / 60);
+  return [hours && hours + ' h', minutes && minutes + ' min'].filter(Boolean).join(' ');
+}
+
+function running(trial, highlight) {
+  const target = trial.minutes * 60_000;
+  const label = trial.mode === 'held' ? 'B   ·   Timer schermo sospeso richiesto' : 'A   ·   Attesa passiva';
+  const ask = "$" + "{elapsedTime >= " + target + " ? 'ORA PRONUNCIA' : 'ALLA FINE PRONUNCIA'}";
+  return [
+    gap(),
+    row([text('TEMPO DAL CARICAMENTO', 3.1, { color: highlight, fontWeight: 'bold' }),
+      gap(), text('Obiettivo   ' + formatMinutes(trial.minutes), 3.4, { color: muted })]),
+    text(elapsedText, 18.5, { id: 'clock', width: '100%', height: '24vh', fontWeight: 'bold' }),
+    track(target, highlight),
+    text(label, 3.5, { color: muted, height: '7vh' }),
+    gap(),
+    line(),
+    box([
+      text(ask, 2.9, { color: highlight, fontWeight: 'bold' }),
+      text('Alexa, qual è il codice del pannello?', 5.3, { width: '100%', spacing: '0.8vh', maxLines: 2 }),
+    ], { height: '22vh', justifyContent: 'center' }),
+  ];
+}
+
+const diagnosis = {
+  literal: 'Parola nel dizionario',
+  alias: 'Variante del dizionario',
+  entity: 'Associazione proposta da Alexa',
+  ambiguous: 'Più risultati. Nessuna correzione.',
+  unknown: 'Parola assente dal dizionario',
+  missing: 'Valore non disponibile',
+  free: 'Prova libera. Nessuna correzione.',
+};
+
+// Quote untrusted slot values as plain APL text, never as a data-binding expression.
+function plain(value) {
+  const safe = value.normalize('NFC').replace(/[\p{C}\s]+/gu, ' ').trim()
+    .replace(/[^\p{L}\p{M}\p{N} .,;:!?'"’()/-]/gu, '·');
+  const letters = Array.from(safe);
+  return (letters.length > 45 ? letters.slice(0, 44).join('') + '…' : safe) || '—';
+}
+
+function result(trial, kind, reading, highlight) {
+  const matched = kind === 'probe' && trial.same;
+  const message = matched ? 'CODICE DEL PANNELLO' :
+    (reading ? 'VALORE RICEVUTO DA ALEXA' : 'PANNELLO VOCALE');
+  const value = matched ? trial.code : (reading ? plain(reading.raw) :
+    (kind === 'help' ? 'Prova una parola' : kind === 'fallback' ? 'Frase non riconosciuta' : 'Nuova sessione'));
+  const detail = matched ? 'Stessa sessione   ·   ' + duration(trial.elapsed) + ' dal lancio' :
+    (reading ? diagnosis[reading.kind] : 'Per misurare il silenzio, avvia una nuova prova.');
+  const prompt = matched ? 'Annota il codice e verifica il registro.' :
+    (reading?.name ? 'Dizionario   ·   ' + plain(reading.name) : 'Alexa, prova parola diorama');
+  return [
+    gap(), text(message, 3.1, { color: highlight, fontWeight: 'bold' }),
+    text(value, matched ? 20 : (value.length > 24 ? 6.1 : 8.6), {
+      id: 'result', width: '100%', height: '26vh', maxLines: 2, fontWeight: 'bold',
+    }),
+    text(detail, 3.8, { color: muted, width: '100%', maxLines: 2 }), gap(), line(),
+    text(prompt, prompt.length > 42 ? 3.8 : 4.8, { height: '22vh', width: '100%', maxLines: 2 }),
+  ];
+}
+
+export function panel(trial, kind, reading) {
+  const launch = kind === 'launch';
+  const highlight = reading ? blue : (trial.mode === 'held' ? amber : mint);
+  const windowMs = (trial.minutes + 15) * 60_000;
+  const document = {
+    type: 'APL', version: '1.7', theme: 'dark',
+    mainTemplate: {
+      parameters: ['payload'],
+      items: [{
+        type: 'Frame', width: '100vw', height: '100vh', backgroundColor: ink,
+        item: box([heading(trial.id, highlight), line(),
+          ...(launch ? running(trial, highlight) : result(trial, kind, reading, highlight))], {
+          width: '100%', height: '100%', paddingLeft: '6vw', paddingRight: '6vw',
+          paddingTop: '3vh', paddingBottom: '3vh',
+        }),
+      }],
+    },
+  };
+  if (launch) {
+    document.settings = { idleTimeout: windowMs };
+    if (trial.mode === 'held') {
+      // One bounded APL command. A device may ignore it. No voice keepalive.
+      document.onMount = [{
+        type: 'Sequential', sequencer: 'trialWindow', screenLock: true,
+        commands: [{ type: 'Idle', delay: windowMs }],
+      }];
+    }
+  }
+  return {
+    type: 'Alexa.Presentation.APL.RenderDocument',
+    token: (launch ? 'trial-' : 'result-') + trial.id, document, datasources: {},
+  };
+}
