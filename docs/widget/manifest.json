@@ -1,0 +1,39 @@
+{
+  "packageVersion": "1.0",
+  "packageType": "APL_PACKAGE",
+  "publishingInformation": {
+    "schemaVersion": "1.0",
+    "locales": {
+      "it-IT": [
+        {
+          "targetViewport": "WIDGET_M",
+          "metadata": {
+            "name": "EchoRelay",
+            "description": "Orologio e timer visivo da cinque minuti. Se lo schermo lo permette, apri il pannello nel browser.",
+            "keywords": [
+              "orologio",
+              "timer",
+              "pannello"
+            ],
+            "iconUri": "https://cxyder.github.io/EchoRelay/images/widget-icon.png",
+            "previews": [
+              "https://cxyder.github.io/EchoRelay/images/widget-preview.png"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "manifest": {
+    "id": "EchoRelay",
+    "version": "1.0.0",
+    "installStateChanges": "AUTOMATIC",
+    "updateStateChanges": "AUTOMATIC",
+    "presentationDefinitions": [
+      {
+        "url": "presentations/default.tpl"
+      }
+    ],
+    "appliesTo": "${viewport.mode == 'HUB'}"
+  }
+}

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { panel } from '../src/view/panel.mjs';
+import { renderWidget } from './widget-preview.mjs';
 
 const url = 'https://d2o906d8ln7ui1.cloudfront.net/apl-viewhost-web-2024.3.js';
 const source = await fetch(url, { signal: AbortSignal.timeout(30_000) });
@@ -110,6 +111,7 @@ try {
     }
     await page.close();
   }
+  await renderWidget(browser, bundle);
 } finally {
   await browser.close();
 }

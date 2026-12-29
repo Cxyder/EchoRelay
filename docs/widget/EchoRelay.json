@@ -1,0 +1,225 @@
+{
+  "type": "APL",
+  "version": "1.8",
+  "theme": "dark",
+  "mainTemplate": {
+    "parameters": [],
+    "items": [
+      {
+        "type": "Frame",
+        "width": "100%",
+        "height": "100%",
+        "backgroundColor": "#0d2024",
+        "item": {
+          "type": "Container",
+          "width": "100%",
+          "items": [
+            {
+              "type": "Container",
+              "width": "100%",
+              "items": [
+                {
+                  "type": "Container",
+                  "width": "9vw",
+                  "items": [
+                    {
+                      "type": "Frame",
+                      "width": "0.92vw",
+                      "height": "2vw",
+                      "borderRadius": "0.46vw",
+                      "backgroundColor": "#9bedcc",
+                      "spacing": 0
+                    },
+                    {
+                      "type": "Frame",
+                      "width": "0.92vw",
+                      "height": "4.4vw",
+                      "borderRadius": "0.46vw",
+                      "backgroundColor": "#9bedcc",
+                      "spacing": "0.85vw"
+                    },
+                    {
+                      "type": "Frame",
+                      "width": "0.92vw",
+                      "height": "6.5vw",
+                      "borderRadius": "0.46vw",
+                      "backgroundColor": "#9bedcc",
+                      "spacing": "0.85vw"
+                    },
+                    {
+                      "type": "Frame",
+                      "width": "0.92vw",
+                      "height": "3.8vw",
+                      "borderRadius": "0.46vw",
+                      "backgroundColor": "#9bedcc",
+                      "spacing": "0.85vw"
+                    },
+                    {
+                      "type": "Frame",
+                      "width": "0.92vw",
+                      "height": "1.9vw",
+                      "borderRadius": "0.46vw",
+                      "backgroundColor": "#9bedcc",
+                      "spacing": "0.85vw"
+                    }
+                  ],
+                  "direction": "row",
+                  "alignItems": "center"
+                },
+                {
+                  "type": "Text",
+                  "text": "EchoRelay",
+                  "fontFamily": "Amazon Ember Display, sans-serif",
+                  "color": "#fff9ea",
+                  "fontSize": "6.4vw",
+                  "textAlign": "center",
+                  "maxLines": 1,
+                  "fontWeight": "bold",
+                  "spacing": "2vw"
+                }
+              ],
+              "direction": "row",
+              "justifyContent": "center",
+              "alignItems": "center"
+            },
+            {
+              "type": "Frame",
+              "height": 0,
+              "grow": 1
+            },
+            {
+              "type": "Text",
+              "text": "${Time.format('HH:mm', localTime)}",
+              "fontFamily": "Amazon Ember Display, sans-serif",
+              "color": "#fff9ea",
+              "fontSize": "25vw",
+              "textAlign": "center",
+              "maxLines": 1,
+              "fontWeight": "300"
+            },
+            {
+              "type": "Text",
+              "text": "${endAt == 0 ? 'Timer visivo' : (endAt <= utcTime ? 'Tempo scaduto' : Time.format('mm:ss', endAt - utcTime + 999))}",
+              "fontFamily": "Amazon Ember Display, sans-serif",
+              "color": "#ffca94",
+              "fontSize": "8.2vw",
+              "textAlign": "center",
+              "maxLines": 1,
+              "fontWeight": "bold"
+            },
+            {
+              "type": "Frame",
+              "height": 0,
+              "grow": 1
+            },
+            {
+              "type": "TouchWrapper",
+              "accessibilityLabel": "${endAt == 0 ? 'Avvia 5 minuti' : 'Azzera timer'}",
+              "width": "100%",
+              "height": "17vw",
+              "onPress": {
+                "type": "SetValue",
+                "componentId": "relay",
+                "property": "endAt",
+                "value": "${endAt == 0 ? utcTime + 300000 : 0}"
+              },
+              "item": {
+                "type": "Frame",
+                "width": "100%",
+                "height": "100%",
+                "borderRadius": "5vw",
+                "backgroundColor": "#244047",
+                "item": {
+                  "type": "Text",
+                  "text": "${endAt == 0 ? 'Avvia 5 minuti' : 'Azzera timer'}",
+                  "fontFamily": "Amazon Ember Display, sans-serif",
+                  "color": "#fff9ea",
+                  "fontSize": "5.5vw",
+                  "textAlign": "center",
+                  "maxLines": 1,
+                  "textAlignVertical": "center",
+                  "height": "100%",
+                  "fontWeight": "bold"
+                }
+              }
+            },
+            {
+              "type": "TouchWrapper",
+              "accessibilityLabel": "Apri EchoRelay",
+              "width": "100%",
+              "height": "17vw",
+              "onPress": {
+                "type": "OpenURL",
+                "source": "https://cxyder.github.io/EchoRelay/",
+                "onFail": {
+                  "type": "SetValue",
+                  "componentId": "relay",
+                  "property": "failed",
+                  "value": true
+                }
+              },
+              "item": {
+                "type": "Frame",
+                "width": "100%",
+                "height": "100%",
+                "borderRadius": "5vw",
+                "backgroundColor": "#9bedcc",
+                "item": {
+                  "type": "Text",
+                  "text": "Apri EchoRelay",
+                  "fontFamily": "Amazon Ember Display, sans-serif",
+                  "color": "#0d2024",
+                  "fontSize": "5.5vw",
+                  "textAlign": "center",
+                  "maxLines": 1,
+                  "textAlignVertical": "center",
+                  "height": "100%",
+                  "fontWeight": "bold"
+                }
+              },
+              "when": "${environment.allowOpenURL}",
+              "spacing": "3vw"
+            },
+            {
+              "type": "Text",
+              "text": "${environment.allowOpenURL ? (failed ? 'Apertura fallita. Usa Silk' : 'Oppure digita in Silk') : 'Apri in Silk a mano'}",
+              "fontFamily": "Amazon Ember Display, sans-serif",
+              "color": "#b9cccb",
+              "fontSize": "4.8vw",
+              "textAlign": "center",
+              "maxLines": 1,
+              "spacing": "5vw"
+            },
+            {
+              "type": "Text",
+              "text": "cxyder.github.io/echorelay",
+              "fontFamily": "Amazon Ember Display, sans-serif",
+              "color": "#9bedcc",
+              "fontSize": "5.8vw",
+              "textAlign": "center",
+              "maxLines": 1,
+              "fontWeight": "bold"
+            }
+          ],
+          "id": "relay",
+          "height": "100%",
+          "paddingLeft": "6vw",
+          "paddingRight": "6vw",
+          "paddingTop": "7vw",
+          "paddingBottom": "7vw",
+          "alignItems": "center",
+          "bind": [
+            {
+              "name": "endAt",
+              "value": 0
+            },
+            {
+              "name": "failed",
+              "value": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
