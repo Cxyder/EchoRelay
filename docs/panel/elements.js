@@ -18,6 +18,7 @@ export function button(text, press, cls = '') {
 }
 export function entry(label, input) {
   const field = node('label','field');
+  input.setAttribute('aria-label',label);
   field.append(node('span','',label),input);
   return field;
 }

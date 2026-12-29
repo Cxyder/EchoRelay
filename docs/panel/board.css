@@ -181,8 +181,8 @@
   .with-tiles > header { grid-template-columns:1fr auto; row-gap:.62rem; }
   .with-tiles .circle { --touch:46px; }
   #profiles { grid-column:1 / -1; grid-row:2; justify-self:start; }
-  .with-tiles #clock { font-size:24vw; text-shadow:0 .04em .25em #05101380; }
-  .with-tiles #clock.long { font-size:16.5vw; }
+  .with-tiles #clock { font-size:21.6vw; text-shadow:0 .04em .25em #051013ac; }
+  .with-tiles #clock.long { font-size:14.5vw; }
   .with-tiles .face { align-self:end; margin:.45rem 0 .4rem; }
   .with-tiles #date { font-size:1.25rem; text-shadow:0 1px 5px #071017; }
   #tiles { grid-auto-flow:row; grid-template-columns:1fr; gap:.48rem; }
@@ -246,3 +246,17 @@
 #trial-lock { font-size:.94rem; }
 #past h3 { margin-top:1.45rem; }
 #past p { padding-top:.7rem; border-top:1px solid var(--line); font-size:.91rem; }
+@media (max-width:355px) {
+  .cap svg:first-child { display:none; }
+  .tile .cap { font-size:.84rem; }
+  .tile .metric-sub, .tile .city, .quota-row .unknown { font-size:.79rem; }
+  .tile .quota-row { gap:.15rem; font-size:.8rem; }
+  .window-value + .window-value { padding-left:.2em; }
+  .with-tiles #tools { column-gap:.2rem; }
+}
+@media (max-width: 659px) and (orientation:portrait) {
+  #panel.with-tiles {
+    background-image:linear-gradient(90deg,#0919288c,transparent 71%),
+      linear-gradient(180deg,#020e1a34,transparent 40%,#04161d99 61%,#04161de0),url('./lagoon.svg');
+  }
+}

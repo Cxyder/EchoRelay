@@ -10,7 +10,7 @@ const mime = {
 const prefix = '/EchoRelay/';
 export const published = process.argv.includes('--published');
 
-export async function server() {
+export async function server(root = () => 'docs') {
   if (published) return { url: 'https://cxyder.github.io' + prefix, close() {} };
   const host = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
@@ -19,7 +19,7 @@ export async function server() {
     const path = relative.endsWith('/') || !relative ? relative + 'index.html' : relative;
     if (!/^[\w/-]+\.[a-z]+$/.test(path)) return res.writeHead(404).end();
     try {
-      const file = await readFile('docs/' + path);
+      const file = await readFile(root() + '/' + path);
       res.writeHead(200, { 'Content-Type': mime[path.split('.').pop()] || 'text/plain' });
       res.end(file);
     } catch { res.writeHead(404).end(); }

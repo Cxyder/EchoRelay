@@ -27,7 +27,7 @@ async function configure() {
   await tap('manage');
   await hit(page,'Sposta su Da fare');
   await hit(page,'+ Nota');
-  await page.getByLabel('Colore',{exact:true}).selectOption('peach');
+  await page.getByRole('combobox',{name:'Colore'}).selectOption('peach');
   await page.getByLabel('Mostra i secondi').check();
   await page.locator('summary').click();
   const code=await page.locator('#layout-json').inputValue();
@@ -206,7 +206,12 @@ async function durationTest() {
 }
 
 try {
-  await configure();
-  for (const [w,h] of [[960,600],[1280,800],[800,480],[390,844],[320,568]]) await weatherAndLimits(w,h);
-  await durationTest();
+  const cases = [configure, durationTest, ...[[960,600],[1280,800],[800,480],[390,844],[320,568]]
+    .map(([w,h]) => () => weatherAndLimits(w,h))];
+  const errors = [];
+  for (let i=0;i<cases.length;i+=3) {
+    const results = await Promise.allSettled(cases.slice(i,i+3).map(run=>run()));
+    for (const result of results) if (result.status === 'rejected') errors.push(result.reason);
+  }
+  if (errors.length) throw new AggregateError(errors,'Widget checks failed');
 } finally { await browser.close();host.close(); }
