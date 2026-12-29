@@ -45,6 +45,21 @@ export function alternatives(raw, words) {
   const options = [];
   for (let start = 0; start < tokens.length; start++) {
     const from = tokens[start].index;
+    // A single vowel is often a real word. Only consider it as the start
+    // of three fragments on an exact join, with at least one unknown part.
+    if (/^[aeiou]$/.test(tokens[start][0]) && tokens[start + 2]) {
+      const mid = tokens[start + 1][0];
+      const last = tokens[start + 2];
+      const to = last.index + last[0].length;
+      const span = raw.slice(from, to);
+      const word = span.replaceAll(' ', '');
+      if (/^[aeiou] [a-zàèéìòù]{2,} [a-zàèéìòù]{2,}$/u.test(span) && word.length >= 6 &&
+          !protectedWords.has(mid) && !protectedWords.has(last[0]) && !protectedWords.has(word) &&
+          (!words.has(mid) || !words.has(last[0])) && words.has(word)) {
+        options.push({ from, to, span, word, rank: 2 });
+      }
+      continue;
+    }
     for (let stop = start; stop < Math.min(start + 3, tokens.length); stop++) {
       const current = tokens[stop];
       if (!/^[a-zàèéìòù]{2,}$/u.test(current[0]) || protectedWords.has(current[0])) break;

@@ -22,3 +22,12 @@ test('literal join can use plural evidence without changing the user’s letters
   assert.equal(out.choices[0].word, 'quaderno');
   assert.equal(out.choices[0].span, 'qua derno');
 });
+
+test('a lone initial vowel requires an exact three-part join and an unfamiliar fragment', () => {
+  const words = new Set(['ospedale', 'agenda', 'erano', 'esempio', 'arco', 'casa', 'mare', 'ecasamare']);
+  for (const [span, expected] of [['o spe dale', 'ospedale'], ['a gen da', null],
+    ['e sem pio', 'esempio'], ['e casa mare', null], ['a rco', null], ['o, spe dale', null]]) {
+    const out = alternatives('mostrami la parola ' + span + ' in italiano', words);
+    assert.equal(out.choices?.find(option => option.span === span)?.word ?? null, expected);
+  }
+});

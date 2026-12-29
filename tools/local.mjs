@@ -26,7 +26,8 @@ try {
     const start = performance.now();
     const result = await parser.review(phrase, { timeout: 60000 });
     const ms = Math.round(performance.now() - start);
-    console.log(JSON.stringify({ ...result, ms, withinVoiceBudget: ms <= modelBudget }, null, 2));
+    const completed = ['suggested', 'retained'].includes(result.kind);
+    console.log(JSON.stringify({ ...result, ms, withinVoiceBudget: completed ? ms <= modelBudget : null }, null, 2));
     if (['timeout', 'unavailable', 'invalid', 'missing'].includes(result.kind)) process.exitCode = 1;
   } else throw Error('Comando locale sconosciuto');
 } catch {
