@@ -65,7 +65,7 @@ h1 { font-size: clamp(1.25rem, 3.75vh, 2.25rem); letter-spacing: -.045em; font-w
   font-size: min(17vw, 27vh);
   line-height: 1.06;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.065em;
+  letter-spacing: -.034em;
   font-weight: 400;
   font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -80,7 +80,7 @@ h1 { font-size: clamp(1.25rem, 3.75vh, 2.25rem); letter-spacing: -.045em; font-w
 #overlay { position: fixed; inset: 0; z-index: 1; background: #04121696; display: flex; justify-content: flex-end; }
 #sheet {
   background: #0e2228;
-  width: min(100%, 29rem);
+  width: min(100%, 30rem);
   border-left: 1px solid var(--line);
   padding: 0 clamp(20px, 3vw, 38px) 2rem;
   overflow: auto;

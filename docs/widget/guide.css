@@ -1,0 +1,32 @@
+:root { color-scheme: dark; font: 18px/1.53 system-ui, sans-serif; color: #fffaef; background: #0c1d22; }
+* { box-sizing: border-box; }
+[hidden] { display: none; }
+body, main, figure, h1, h2 { margin: 0; }
+main { width: min(91%, 1050px); margin: 0 auto; padding: 2rem 0 3rem; }
+a { color: #9bedcc; text-underline-offset: .2em; }
+.back { text-decoration: none; display: inline-flex; gap: .6em; min-height: 46px; align-items: center; }
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) min(30%, 286px); align-items: center; gap: 7%; margin: 2rem 0 3rem; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.08; letter-spacing: -.05em; max-width: 13em; }
+p, li { color: #d3dddb; }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
+button, .action { font: inherit; padding: .8rem 1.25rem; font-weight: 650; color: #fffaef; border: 1px solid #688588; border-radius: .9rem; text-decoration: none; cursor: pointer; }
+button { background: #9bedcc; color: #0d2024; border-color: transparent; }
+:focus-visible { outline: 3px solid #ffd283; outline-offset: 4px; }
+#result, figcaption, .references { color: #afc5c5; font-size: .9rem; }
+textarea { width: 100%; margin-top: .5rem; border: 1px solid #688588; background: #061819; color: #fff; padding: .5rem; font: .86rem/1.4 monospace; }
+figure { margin: auto; width: 100%; max-width: 264px; text-align: center; }
+figure img { width: 100%; height: auto; border-radius: 1.25rem; border: 1px solid #40565b; box-shadow: 0 1.3rem 2.5rem #0003; }
+.steps { padding-top: 1rem; border-top: 1px solid #40565b; }
+.steps p, ol { max-width: 75ch; }
+h2 { font-size: 1.6em; letter-spacing: -.035em; line-height: 1.2; margin-top: 1.5rem; }
+li { padding: .2rem 0 .45rem .35rem; }
+li::marker { color: #9bedcc; font-weight: bold; }
+strong { color: #fffaef; }
+@media (max-width: 670px) {
+  :root { font-size: 16px; }
+  main { padding-top: 1rem; width: 90%; }
+  .summary { grid-template-columns: 1fr; gap: 1rem; margin-top: 1.2rem; }
+  ol { padding-left: 1.3rem; }
+  button, .action { padding: .8em; }
+  figure { max-width: 225px; }
+}

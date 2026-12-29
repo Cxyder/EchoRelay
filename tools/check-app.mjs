@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { fits, published, sample, server } from './panel-browser.mjs';
 
@@ -114,6 +114,37 @@ async function graceful() {
   console.log('Checked unavailable features and simulated responses to both web installation APIs.');
 }
 
+async function widgetGuide() {
+  for (const [width, height] of [[960,600],[390,844],[320,568]]) {
+    const {ctx, page, screenshot, close, tap} = await open(width,height);
+    await tap('settings');
+    await page.locator('a.link').click();
+    await page.waitForURL(url + 'widget/');
+    await page.locator('#copy').waitFor();
+    assert.ok(await page.locator('img').evaluate(img => img.naturalWidth === 328 && img.naturalHeight === 552));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await screenshot('guide');
+    await page.evaluate(() => {
+      Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});
+    });
+    await tap('copy');
+    const expected = await readFile('docs/widget/EchoRelay.json','utf8');
+    assert.equal(await page.locator('#plain').inputValue(),expected);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.locator('a[download]').click(),
+    ]);
+    assert.equal(await readFile(await download.path(), 'utf8'), expected);
+    await ctx.grantPermissions(['clipboard-write','clipboard-read'], {origin: new URL(url).origin});
+    await page.evaluate(() => delete navigator.clipboard);
+    await tap('copy');
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
+    await page.locator('.back').click();
+    await page.locator('#start').waitFor();
+    await close();
+  }
+  console.log('Verified the Alexa widget guide, clipboard fallback and exact APL file.');
+}
+
 try {
   for (const [w,h] of [[1280,800],[960,600],[800,480],[390,844],[320,568],[740,360]]) {
     const {page, tap, screenshot, wait, close} = await open(w,h);
@@ -140,6 +171,7 @@ try {
   }
   await offline();
   await graceful();
+  await widgetGuide();
   console.log('EchoRelay panel verified', published ? 'on Pages' : 'on the test runner');
 } finally {
   await browser.close();
