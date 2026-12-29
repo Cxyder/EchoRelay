@@ -70,3 +70,25 @@ footer svg { flex: none; width: 1.28em; margin-right: .7em; color: var(--mint) }
 }
 @media (prefers-reduced-motion: reduce) { .listening #wave { display: none } .listening #symbol { display: block } }
 @media (forced-colors: active) { button { border-color: ButtonText } .dial { color: CanvasText } }
+
+#diagnosis:not([hidden]) + figure { display: none }
+#diagnosis {
+  width: 41%; border-left: 1px solid var(--line); padding-left: 4%;
+  font-size: clamp(14px, 1.65vw, 21px); min-width: 0;
+}
+#diagnosis h2 { overflow-wrap: anywhere; color: var(--accent); margin: 0; font-size: 1.34em; line-height: 1.16 }
+#err-text { color: #b8c9ca; overflow-wrap: anywhere; margin: .46em 0; line-height: 1.35 }
+#diagnosis dl { margin: 1.15em 0 0 }
+#diagnosis dl > div {
+  display: flex; justify-content: space-between; gap: .45em; flex-wrap: wrap;
+  border-top: 1px solid var(--line); padding: .58em 0;
+}
+#diagnosis dt { color: #b8c9ca }
+#diagnosis dd { margin: 0; font-weight: 650; color: #f3f5f2 }
+@media (max-width: 650px) and (orientation: portrait), (max-width: 510px) {
+  body.diagnostic main { flex-direction: column }
+  #diagnosis {
+    width: 100%; padding: 18px 0 0; border: 0; margin-top: 16px;
+    text-align: left; font-size: 15px;
+  }
+}

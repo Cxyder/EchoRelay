@@ -2,7 +2,7 @@
 
 **Can an Echo Show still route a question to the same skill after eight quiet hours?**
 
-[Start the four-second microphone test](https://cxyder.github.io/EchoRelay/) · [Guida italiana passo per passo](docs/INIZIA.it.md) · [Local model](docs/CONTESTO.it.md) · [Evidence](docs/EVIDENCE.md) · [CI](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
+[Apri il test del microfono · Start the test](https://cxyder.github.io/EchoRelay/?v=2) · [Guida italiana passo per passo](docs/INIZIA.it.md) · [Local model](docs/CONTESTO.it.md) · [Evidence](docs/EVIDENCE.md) · [CI](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
 
 EchoRelay measures three things separately. Can the browser hear sound? Does Alexa still route a spoken question to your skill after a long pause? Can a local language model recover a misheard word from the surrounding sentence? The first voice model is Italian. The reference hardware is a stock Echo Show 8 (3rd generation).
 
@@ -18,7 +18,7 @@ Open [cxyder.github.io/EchoRelay/](https://cxyder.github.io/EchoRelay/) **on the
 
 - **Segnale** means measurable sound reached the page. It does not prove speech quality, background capture or wake-word support.
 - **Silenzio** means there was a track with too little signal. **Solo accesso** means the browser provided a track without a usable measurement.
-- **Bloccato**, **API assente** and **Assente** distinguish denied access, a missing browser API and a missing audio input.
+- **Bloccato**, **API assente** and **Assente** distinguish denied access, a missing browser API and a missing audio input. Version 2 shows the browser's error and permission state before and after the request, when available. A granted site permission alone does not establish that the operating system let the browser open an audio track.
 
 The static page requests audio only after a tap. It never uploads or saves audio. The skill uses a separate Amazon-managed path and may work even when the browser test fails.
 

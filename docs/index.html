@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#0e191d">
   <title>EchoRelay · Test microfono per Silk</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./mic.css">
-  <script defer src="./mic.js"></script>
+  <link rel="stylesheet" href="./mic.css?v=2">
+  <script defer src="./mic.js?v=2"></script>
 </head>
 <body>
   <div class="page">
@@ -20,7 +20,7 @@
         </svg>
         EchoRelay
       </div>
-      <span class="label">Test microfono</span>
+      <span class="label">Test microfono · v2</span>
     </header>
     <main>
       <section>
@@ -38,6 +38,16 @@
         </button>
         <noscript>Per avviare il test serve JavaScript.</noscript>
       </section>
+      <aside id="diagnosis" hidden aria-label="Diagnosi del browser" aria-live="polite">
+        <h2 id="err-name"></h2>
+        <p id="err-text"></p>
+        <dl>
+          <div><dt>Permesso prima</dt><dd id="perm-before"></dd></div>
+          <div><dt>Permesso dopo</dt><dd id="perm-after"></dd></div>
+          <div><dt>Regola pagina</dt><dd id="policy"></dd></div>
+          <div><dt>Traccia audio</dt><dd id="track"></dd></div>
+        </dl>
+      </aside>
       <figure aria-hidden="true">
         <svg class="dial" viewBox="0 0 320 320" fill="none">
           <circle cx="160" cy="160" r="151" stroke="#385458" stroke-width="8" pathLength="120" stroke-dasharray=".22 1.78"/>

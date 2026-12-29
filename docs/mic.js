@@ -4,6 +4,63 @@
   var el = function (id) { return document.getElementById(id); };
   var button = el('toggle');
   var live = null;
+  var lastAttempt = null;
+  var currentPermission;
+  var permissionLabels = { granted: 'Consentito', denied: 'Negato', prompt: 'Da chiedere' };
+
+  // Reading the browser's permission state never requests audio. Silk may
+  // implement getUserMedia but not the Permissions API for the microphone.
+  function queryPermission(callback) {
+    var unknown = function () { callback('unknown'); };
+    try {
+      if (!navigator.permissions || !navigator.permissions.query) return unknown();
+      navigator.permissions.query({ name: 'microphone' }).then(function (value) {
+        currentPermission = value;
+        callback(value.state);
+      }, unknown);
+    } catch (error) { unknown(); }
+  }
+
+  function pagePolicy() {
+    try {
+      var policy = document.permissionsPolicy || document.featurePolicy;
+      if (!policy || !policy.allowsFeature) return 'Non indicata';
+      if (policy.features && policy.features().indexOf('microphone') < 0) return 'Non indicata';
+      return policy.allowsFeature('microphone') ? 'Permette' : 'Blocca';
+    } catch (error) { return 'Non indicata'; }
+  }
+
+  function diagnostics(t, name, message, after) {
+    var policy = pagePolicy();
+    var before = t.before;
+    var refusal = name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError';
+    if (refusal) {
+      var title = 'Accesso negato';
+      var detail = 'Il browser non ha aperto il microfono. Controlla i permessi di questo sito in Silk, se disponibili.';
+      if (policy === 'Blocca') {
+        title = 'Pagina bloccata';
+        detail = 'Il browser segnala che questa pagina non può usare il microfono. Un altro tocco non cambia la regola.';
+      } else if (after === 'granted' || /denied by (the )?system/i.test(message)) {
+        title = 'Microfono bloccato';
+        detail = after === 'granted'
+          ? 'Il sito ha il consenso, ma la traccia non si apre. Controlla il tasto muto e il permesso di Silk sul dispositivo, se presente.'
+          : 'Il browser indica un blocco di sistema. Controlla i permessi del dispositivo per Silk, se presenti.';
+      } else if (after === 'denied') {
+        detail = 'Silk segnala un rifiuto. Se disponibile, reimposta solo il permesso Microfono di questo sito, poi riprova.';
+      } else if (after === 'prompt') {
+        detail = 'Silk non conferma il consenso. Riapri la pagina in primo piano e consenti il microfono se richiesto.';
+      }
+      paint('Bloccato', title, detail, 'warn');
+    }
+    el('err-name').textContent = name;
+    el('err-text').textContent = message || 'Il browser non ha fornito altri dettagli.';
+    el('perm-before').textContent = permissionLabels[before] || 'Non indicato';
+    el('perm-after').textContent = permissionLabels[after] || 'Non indicato';
+    el('policy').textContent = policy;
+    el('track').textContent = t.stream ? 'Non attiva' : 'Mai aperta';
+    document.body.className = 'diagnostic';
+    el('diagnosis').hidden = false;
+  }
   var bars = [];
   var duration = 4000;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,8 +90,11 @@
     clearTimeout(t.timer);
     cancelAnimationFrame(t.frame || 0);
     closeTracks(t.stream);
-    if (t.input) t.input.disconnect();
-    if (t.ctx && t.ctx.close) t.ctx.close().catch(function () {});
+    try { if (t.input) t.input.disconnect(); } catch (error) {}
+    try {
+      var closing = t.ctx && t.ctx.close && t.ctx.close();
+      if (closing && closing.catch) closing.catch(function () {});
+    } catch (error) {}
     document.body.className = '';
     el('progress').setAttribute('stroke-dashoffset', '0');
     el('pulse').setAttribute('opacity', '.06');
@@ -47,14 +107,21 @@
   }
 
   function fail(t, error) {
-    var name = error && error.name;
-    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-      end(t, 'Bloccato', 'Accesso negato', 'Controlla i permessi del sito. Anche Silk o il sistema potrebbero bloccare il microfono.', 'warn');
-    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    if (live !== t) return;
+    var name = (error && error.name) || 'Errore';
+    var message = String(error && error.message || '').replace(/\s+/g, ' ')
+      .replace(/https?:\/\/\S+|[a-z0-9_-]{30,}/ig, '…').slice(0, 105);
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
       end(t, 'Assente', 'Nessun ingresso', 'Il browser non ha trovato un ingresso audio utilizzabile.', 'warn');
+    } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+      end(t, 'Occupato', 'Microfono in uso?', 'Termina eventuali chiamate o altre prove audio e riprova.', 'warn');
     } else {
-      end(t, 'Errore', 'Accesso fallito', 'Il microfono potrebbe essere occupato. Chiudi le altre app audio e riprova.', 'warn');
+      end(t, 'Errore', 'Accesso fallito', 'Il browser non è riuscito ad aprire una traccia audio.', 'warn');
     }
+    diagnostics(t, name, message, 'unknown');
+    queryPermission(function (after) {
+      if (!live && lastAttempt === t) diagnostics(t, name, message, after);
+    });
   }
 
   function listen(t, stream) {
@@ -68,6 +135,16 @@
     function accessOnly() {
       end(t, 'Solo accesso', 'Misura assente', 'Il browser ha aperto il microfono, ma non ha potuto misurare il segnale.', 'warn');
     }
+    // Keep the permission request independent of Web Audio. Do not start
+    // audio processing until a live track has actually been returned.
+    try {
+      var Audio = window.AudioContext || window.webkitAudioContext;
+      if (Audio) {
+        t.ctx = new Audio();
+        var resuming = t.ctx.resume && t.ctx.resume();
+        if (resuming && resuming.catch) resuming.catch(function () {});
+      }
+    } catch (error) { accessOnly(); return; }
     if (!t.ctx) { accessOnly(); return; }
     var analyser;
     try {
@@ -128,13 +205,17 @@
 
   function start() {
     if (live) { stop(); return; }
+    lastAttempt = null;
+    el('diagnosis').hidden = true;
+    document.body.className = '';
     if (window.self !== window.top || !window.isSecureContext) {
       paint('Contesto', 'Apri in HTTPS', 'Apri direttamente l’indirizzo HTTPS del test nel browser.', 'warn'); return;
     }
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
       paint('API assente', 'Accesso non disponibile', 'Questa pagina non può chiedere il microfono in questo browser.', 'warn'); return;
     }
-    var t = {};
+    var t = { before: currentPermission && currentPermission.state };
+    lastAttempt = t;
     live = t;
     document.body.className = 'active';
     el('clock').textContent = '4 s';
@@ -142,13 +223,6 @@
     t.timer = setTimeout(function () {
       end(t, 'Attesa', 'Nessuna risposta', 'La richiesta di permesso non si è conclusa. Riprova con la pagina in primo piano.', 'warn');
     }, 25000);
-    try {
-      var Audio = window.AudioContext || window.webkitAudioContext;
-      if (Audio) {
-        t.ctx = new Audio();
-        if (t.ctx.resume) t.ctx.resume().catch(function () {});
-      }
-    } catch (error) { /* Access to the track can still be checked. */ }
     try {
       navigator.mediaDevices.getUserMedia({ audio: true, video: false })
         .then(function (stream) { listen(t, stream); })
@@ -158,5 +232,6 @@
   window.addEventListener('pagehide', stop);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
   button.addEventListener('click', start);
+  queryPermission(function () {});
   button.disabled = false;
 })();

@@ -10,7 +10,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html']], ['/mic.js', ['mic.js', 'text/javascript']], ['/mic.css', ['mic.css', 'text/css']],
 ]);
 const server = createServer(async (req, res) => {
-  const entry = files.get(req.url);
+  const entry = files.get(req.url.split('?')[0]);
   if (!entry || req.method !== 'GET') return res.writeHead(404).end();
   res.writeHead(200, { 'Content-Type': entry[1] + '; charset=utf-8' });
   res.end(await readFile('docs/' + entry[0]));
@@ -24,7 +24,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
   args: ['--use-fake-device-for-media-stream'],
 });
-const allowed = new Set([url, url + 'mic.js', url + 'mic.css']);
+const allowed = new Set([url, url + 'mic.js?v=2', url + 'mic.css?v=2']);
 const errors = [];
 await mkdir('artifacts', { recursive: true });
 
@@ -41,6 +41,22 @@ async function open(width, height, mode = 'tone') {
   await page.addInitScript(test => {
     window.inputs = [];
     window.requests = 0;
+    window.starts = 0;
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() { super(); window.starts++; }
+    };
+    if (['denied','system','unsupported','policy','retry'].includes(test)) {
+      Object.defineProperty(navigator, 'permissions', { value: {
+        query: async () => {
+          if (test === 'unsupported') throw new TypeError('Not supported');
+          if (test === 'system' || test === 'retry') return { state: 'granted' };
+          return { state: window.requests ? 'denied' : 'prompt' };
+        },
+      }});
+    }
+    if (test === 'policy') Object.defineProperty(document, 'permissionsPolicy',
+      { value: { allowsFeature: () => false } });
     const api = navigator.mediaDevices;
     if (test === 'absent') {
       Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
@@ -50,7 +66,11 @@ async function open(width, height, mode = 'tone') {
     api.getUserMedia = async constraints => {
       window.requests++;
       if (constraints.audio !== true || constraints.video !== false) throw Error('Unexpected input');
-      if (test === 'block') throw new DOMException('Denied', 'NotAllowedError');
+      if (['denied', 'policy', 'unsupported', 'block'].includes(test)) throw new DOMException('Permission denied', 'NotAllowedError');
+      if (test === 'system' || (test === 'retry' && window.requests === 1)) {
+        throw new DOMException('Permission denied by system', 'NotAllowedError');
+      }
+      if (test === 'busy') throw new DOMException('Could not start audio source', 'NotReadableError');
       if (test === 'missing') throw new DOMException('Missing', 'NotFoundError');
       if (test === 'delay') await new Promise(resolve => { window.release = resolve; });
       const stream = await acquire(constraints);
@@ -67,6 +87,7 @@ async function open(width, height, mode = 'tone') {
   assert.equal(response.status(), 200);
   assert.equal(await page.evaluate(() => window.requests), 0);
   assert.equal(await page.locator('#toggle').isEnabled(), true);
+  assert.match(await page.locator('.label').innerText(), /v2/);
   return page;
 }
 
@@ -121,6 +142,35 @@ try {
     }
     await result(page, text, count);
     await shot(page, mode);
+    await page.close();
+  }
+  for (const [mode, before, after, screen] of [
+    ['denied','Da chiedere','Negato','Accesso negato'],
+    ['system','Consentito','Consentito','Microfono bloccato'],
+    ['policy','Da chiedere','Negato','Pagina bloccata'],
+    ['unsupported','Non indicato','Non indicato','Accesso negato'],
+    ['retry','Consentito','Consentito','Microfono bloccato'],
+    ['busy','Consentito','Consentito','Microfono in uso?'],
+  ]) {
+    const page = await open(mode === 'retry' ? 390 : 800, mode === 'retry' ? 844 : 480, mode);
+    await page.locator('#toggle').click();
+    await result(page, mode === 'busy' ? 'Occupato' : 'Bloccato', 0);
+    await page.waitForFunction(value => document.querySelector('#perm-after').textContent === value, after);
+    assert.equal(await page.locator('#title').innerText(), screen);
+    assert.equal(await page.locator('#perm-before').innerText(), before);
+    assert.equal(await page.locator('#err-name').innerText(), mode === 'busy' ? 'NotReadableError' : 'NotAllowedError');
+    assert.equal(await page.locator('#track').innerText(), 'Mai aperta');
+    assert.equal(await page.evaluate(() => window.starts), 0);
+    if (mode === 'policy') assert.equal(await page.locator('#policy').innerText(), 'Blocca');
+    await shot(page, mode);
+    if (mode === 'retry') {
+      await page.locator('#toggle').click();
+      await page.waitForSelector('body.listening');
+      assert.equal(await page.locator('#diagnosis').isVisible(), false);
+      await page.locator('#toggle').click();
+      await result(page, 'Interrotto', 1);
+      assert.equal(await page.evaluate(() => window.requests), 2);
+    }
     await page.close();
   }
   assert.deepEqual(errors, []);
