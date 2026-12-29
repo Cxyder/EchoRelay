@@ -1,0 +1,47 @@
+{
+  "$schema": "./dashboard.schema.json",
+  "version": 1,
+  "home": {
+    "accent": "mint",
+    "seconds": false,
+    "widgets": [
+      {
+        "id": "weather",
+        "type": "weather",
+        "title": "Meteo"
+      },
+      {
+        "id": "month",
+        "type": "calendar",
+        "title": "Calendario"
+      },
+      {
+        "id": "away",
+        "type": "world",
+        "title": "New York",
+        "zone": "America/New_York"
+      }
+    ]
+  },
+  "personal": {
+    "accent": "mint",
+    "seconds": false,
+    "widgets": [
+      {
+        "id": "weather",
+        "type": "weather",
+        "title": "Meteo"
+      },
+      {
+        "id": "limits",
+        "type": "usage",
+        "title": "Limiti AI"
+      },
+      {
+        "id": "todo",
+        "type": "checklist",
+        "title": "Da fare"
+      }
+    ]
+  }
+}
