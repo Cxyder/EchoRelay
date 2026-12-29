@@ -7,7 +7,7 @@ import { rig, hours, skill } from './fixtures.mjs';
 import { summarize } from '../src/model/evidence.mjs';
 import { configuration } from '../src/model/config.mjs';
 
-const words = headwords('5\n/ Header\nmicroscopio/O\nfotovoltaico/p\ndiorama/R\nRoma/Q\npallacanestro');
+const words = headwords('5\n/ Header\nmicroscopio/O\nfotovoltaico/p\ndiorama/R\nRoma/Q\npallacanestro\npizza/Q\ncanto/O');
 const raw = 'come posso costruire un dio ramo per il mio plastico ferroviario';
 const slots = { frase: { value: raw } };
 const choose = async rows => rows.findIndex(text => text.includes('diorama'));
@@ -33,6 +33,8 @@ test('generic joins, single-letter errors and unchanged alternatives need no ali
     ['quanto produce un pannello foto voltaico al giorno', 'fotovoltaico'],
     ['come si gioca a palla cane stro con gli amici', 'pallacanestro'],
     ['come si usa un microscopoi per ingrandire', 'microscopio'],
+    ['come devo cuocere la pazza nel forno a legna', 'pizza'],
+    ['voglio sentire il conto degli uccelli nel bosco', 'canto'],
   ]) {
     const choices = alternatives(value, words).choices;
     assert.ok(choices.some(c => c.word === expected));

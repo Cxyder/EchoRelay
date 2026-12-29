@@ -7,6 +7,7 @@ usage() {
 sh relay.sh demo
 sh relay.sh local
 sh relay.sh interpret
+sh relay.sh benchmark
 sh relay.sh start|quick [passive|held] [15s|1..720] [--context|vocabulary_id|-]
 sh relay.sh report [--json] [trial_id]
 sh relay.sh note trial_id visible|gone|unknown bare|named|interrupted|unknown 1234|none|unknown
@@ -15,6 +16,7 @@ sh relay.sh stop
 
 local     downloads and warms the local model without an Amazon account
 interpret reads one test sentence from standard input after local
+benchmark tests fixed synthetic Italian phrases after local
 --context uses local interpretation instead of a fixed vocabulary
 start     listens only on 127.0.0.1:8080
 quick     also opens a temporary public Cloudflare tunnel
@@ -27,7 +29,7 @@ action=${1:-help}
 if [ "$#" -gt 0 ]; then shift; fi
 case "$action" in
   help|-h|--help) usage; exit 0 ;;
-  start|quick|demo|local|interpret|report|note|model|stop) ;;
+  start|quick|demo|local|interpret|benchmark|report|note|model|stop) ;;
   *) usage >&2; exit 2 ;;
 esac
 docker compose version >/dev/null 2>&1 || fail 'Docker con Compose v2 e supporto per --wait richiesti.'
@@ -48,6 +50,9 @@ case "$action" in
     export RELAY_CONTEXT=1
     prepare_model
     exit 0 ;;
+  benchmark)
+    export RELAY_CONTEXT=1
+    exec docker compose run --rm --no-deps -T relay node tools/benchmark.mjs ;;
   interpret)
     export RELAY_CONTEXT=1
     printf '%s\n' 'Inserisci una frase in italiano e premi Invio.' >&2

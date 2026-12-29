@@ -35,6 +35,20 @@ function nearby(key, words) {
   return [...found];
 }
 
+// A real word can still be the wrong word. Consider a single internal
+// vowel change as a lower-priority alternative, never a global substitution.
+function vowelNeighbours(key, words) {
+  const found = [];
+  for (let i = 1; i < key.length - 1; i++) {
+    if (!'aeiou'.includes(key[i])) continue;
+    for (const vowel of 'aeiou') {
+      const candidate = key.slice(0, i) + vowel + key.slice(i + 1);
+      if (candidate !== key && words.has(candidate) && !protectedWords.has(candidate)) found.push(candidate);
+    }
+  }
+  return found;
+}
+
 export function alternatives(raw, words) {
   const tokens = [...raw.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
   if (tokens.length < 5) return { kind: 'short' };
@@ -48,9 +62,14 @@ export function alternatives(raw, words) {
       const span = raw.slice(from, to);
       if (!/^[a-zàèéìòù ]+$/u.test(span)) break;
       const key = span.replaceAll(' ', '');
-      if (key.length < 6 || key.length > 24) continue;
+      if (key.length < 5 || key.length > 24) continue;
       const split = stop > start;
-      if (!split && words.has(key)) continue;
+      if (!split) {
+        for (const word of vowelNeighbours(key, words)) {
+          options.push({ from, to, span, word, rank: -1 });
+        }
+        if (words.has(key)) continue;
+      }
       for (const word of nearby(key, words)) {
         if (protectedWords.has(word) || word === span) continue;
         options.push({ from, to, span, word, rank: word === key ? 2 : Number(split) });
@@ -61,7 +80,7 @@ export function alternatives(raw, words) {
   // Splits take precedence. Cap alternatives to keep CPU prompt evaluation short.
   const choices = [];
   for (const { from, to, word, span, rank } of options) {
-    if (rank === 0 && options[0].rank > 0) break;
+    if (rank <= 0 && options[0].rank > 0) break;
     const text = raw.slice(0, from) + word + raw.slice(to);
     if (!choices.some(c => c.text === text)) choices.push({ span, word, text });
     if (choices.length === 2) break;

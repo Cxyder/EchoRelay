@@ -9,7 +9,7 @@ COPY lexicon/package*.json ./lexicon/
 ARG INSTALL_IT=0
 RUN if [ "$INSTALL_IT" = 1 ]; then npm ci --prefix lexicon --ignore-scripts --no-audit --no-fund && npm cache clean --force; fi
 COPY src/ ./src/
-COPY tools/demo.mjs tools/report.mjs tools/model.mjs tools/local.mjs ./tools/
+COPY tools/demo.mjs tools/report.mjs tools/model.mjs tools/local.mjs tools/benchmark.mjs ./tools/
 COPY vocabulary.json ./
 COPY skill/it-IT.json ./skill/
 RUN node tools/model.mjs --check

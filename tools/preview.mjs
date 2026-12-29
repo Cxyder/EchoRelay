@@ -96,7 +96,7 @@ try {
       await page.screenshot({path: 'artifacts/' + name + '-' + width + '.png'});
       assert.deepEqual(errors.concat(result.errors), []);
       assert.match(result.text, /32DB91A7/);
-      if (name === 'sentence') assert.match(result.text, /secondo te come posso costruire/);
+      if (name === 'sentence') assert.match(result.text, /secondo te come funziona/);
       if (name === 'context') assert.match(result.text, /dio ramo[\s\S]*PROPOSTA LOCALE[\s\S]*diorama[\s\S]*4172/);
       if (name === 'retained') assert.match(result.text, /mantenuto/);
       if (name === 'unavailable') assert.match(result.text, /Tempo scaduto/);

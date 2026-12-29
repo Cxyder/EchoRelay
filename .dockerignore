@@ -10,5 +10,6 @@
 !tools/demo.mjs
 !tools/model.mjs
 !tools/local.mjs
+!tools/benchmark.mjs
 !skill/
 !skill/it-IT.json
