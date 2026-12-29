@@ -47,6 +47,9 @@
           : 'Il browser indica un blocco di sistema. Controlla i permessi del dispositivo per Silk, se presenti.';
       } else if (after === 'denied') {
         detail = 'Silk segnala un rifiuto. Se disponibile, reimposta solo il permesso Microfono di questo sito, poi riprova.';
+      } else if (before === 'prompt' && after === 'prompt' && policy === 'Permette' && !t.stream) {
+        title = 'Nessuna traccia';
+        detail = 'Silk non conferma il permesso. Se hai già accettato, riapri Silk una volta. Se si ripete, la pagina non può ricevere audio.';
       } else if (after === 'prompt') {
         detail = 'Silk non conferma il consenso. Riapri la pagina in primo piano e consenti il microfono se richiesto.';
       }

@@ -24,7 +24,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
   args: ['--use-fake-device-for-media-stream'],
 });
-const allowed = new Set([url, url + 'mic.js?v=2', url + 'mic.css?v=2']);
+const allowed = new Set([url, url + 'mic.js?v=2.1', url + 'mic.css?v=2']);
 const errors = [];
 await mkdir('artifacts', { recursive: true });
 
@@ -46,9 +46,10 @@ async function open(width, height, mode = 'tone') {
     window.AudioContext = class extends Real {
       constructor() { super(); window.starts++; }
     };
-    if (['denied','system','unsupported','policy','retry'].includes(test)) {
+    if (['prompt','denied','system','unsupported','policy','retry'].includes(test)) {
       Object.defineProperty(navigator, 'permissions', { value: {
         query: async () => {
+          if (test === 'prompt') return { state: 'prompt' };
           if (test === 'unsupported') throw new TypeError('Not supported');
           if (test === 'system' || test === 'retry') return { state: 'granted' };
           return { state: window.requests ? 'denied' : 'prompt' };
@@ -66,7 +67,7 @@ async function open(width, height, mode = 'tone') {
     api.getUserMedia = async constraints => {
       window.requests++;
       if (constraints.audio !== true || constraints.video !== false) throw Error('Unexpected input');
-      if (['denied', 'policy', 'unsupported', 'block'].includes(test)) throw new DOMException('Permission denied', 'NotAllowedError');
+      if (['prompt', 'denied', 'policy', 'unsupported', 'block'].includes(test)) throw new DOMException('Permission denied', 'NotAllowedError');
       if (test === 'system' || (test === 'retry' && window.requests === 1)) {
         throw new DOMException('Permission denied by system', 'NotAllowedError');
       }
@@ -145,6 +146,7 @@ try {
     await page.close();
   }
   for (const [mode, before, after, screen] of [
+    ['prompt','Da chiedere','Da chiedere','Nessuna traccia'],
     ['denied','Da chiedere','Negato','Accesso negato'],
     ['system','Consentito','Consentito','Microfono bloccato'],
     ['policy','Da chiedere','Negato','Pagina bloccata'],
@@ -161,6 +163,16 @@ try {
     assert.equal(await page.locator('#err-name').innerText(), mode === 'busy' ? 'NotReadableError' : 'NotAllowedError');
     assert.equal(await page.locator('#track').innerText(), 'Mai aperta');
     assert.equal(await page.evaluate(() => window.starts), 0);
+    if (mode === 'prompt') {
+      assert.equal(await page.locator('#policy').innerText(), 'Permette');
+      assert.equal(await page.locator('#err-text').innerText(), 'Permission denied');
+      await page.locator('#toggle').click();
+      await page.waitForFunction(() => document.querySelector('#perm-after').textContent === 'Da chiedere');
+      await result(page, 'Bloccato', 0);
+      assert.equal(await page.evaluate(() => window.requests), 2);
+      assert.equal(await page.evaluate(() => window.starts), 0);
+      assert.equal(await page.locator('#title').innerText(), screen);
+    }
     if (mode === 'policy') assert.equal(await page.locator('#policy').innerText(), 'Blocca');
     await shot(page, mode);
     if (mode === 'retry') {
