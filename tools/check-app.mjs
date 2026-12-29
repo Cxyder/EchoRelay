@@ -24,7 +24,9 @@ async function offline() {
     const key = (await caches.keys()).find(k => k.startsWith('EchoRelay/'));
     return (await (await caches.open(key)).keys()).map(k => k.url);
   });
-  assert.equal(files.length, 12);
+  const shell = (await readFile('docs/sw.js','utf8')).split('const shell = [')[1].split('].map(')[0];
+  const expected = [...shell.matchAll(/'([^']+)'/g)].map(m=>new URL(m[1],url).href);
+  assert.deepEqual(files.slice().sort(),expected.sort());
   assert.ok(files.every(path => path.startsWith(url) && !path.includes('/mic.')));
   await tap('timer');
   await page.locator('[data-minutes="5"]').tap();
@@ -175,6 +177,15 @@ try {
     await wait('storage-label','offline pronta');
     await screenshot('panel');
     await fits(page);
+    await tap('personal');
+    await page.locator('#tiles [data-type="usage"]').waitFor();
+    await screenshot('personal');
+    await fits(page);
+    await tap('manage');
+    await screenshot('editor');
+    await tap('close');
+    await tap('home');
+    await page.locator('#tiles [data-type="world"]').waitFor();
     await tap('settings');
     await screenshot('options');
     await page.keyboard.press('Escape');

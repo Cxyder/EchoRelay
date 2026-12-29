@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#0d2024">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Il tuo pannello touch con orologio, timer visivo e prova di otto ore. Funziona nel browser, senza un server personale.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <title>EchoRelay · Pannello locale</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./images/app.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./panel/board.css">
   <script type="module" src="./app/main.js"></script>
 </head>
 <body>
@@ -22,7 +23,14 @@
           <path d="M4 15v10M12.5 9v22M21 3v34M29.5 12v16M38 17v6"/>
         </svg>EchoRelay
       </h1>
-      <div class="row">
+      <nav id="profiles" aria-label="Pagine" hidden>
+        <button id="home" aria-pressed="true">Oggi</button>
+        <button id="personal" aria-pressed="false">Personale</button>
+      </nav>
+      <div class="row" id="actions">
+        <button id="manage" class="circle" aria-label="Personalizza" title="Personalizza" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4ZM13 7l4 4"/></svg>
+        </button>
         <button id="full" class="circle" aria-label="Schermo intero">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
@@ -40,6 +48,9 @@
       <time id="clock">--:--</time>
       <p id="date">Pannello locale</p>
     </div>
+    <section id="board" aria-label="Widget" hidden>
+      <div id="tiles"></div>
+    </section>
     <footer>
       <div id="welcome">
         <button class="primary" id="start" disabled>
@@ -61,6 +72,11 @@
             <span id="trial-label">Prova 8 ore</span>
           </button>
         </div>
+        <div id="paging" hidden>
+          <button id="back-page" aria-label="Widget precedenti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <span id="position" aria-live="polite"></span>
+          <button id="next-page" aria-label="Widget successivi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
         <button id="storage" class="quiet" aria-label="Dettagli della copia locale">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6c0-4 18-4 18 0s-18 4-18 0Zm0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>
           <span id="storage-label" role="status">Verifica in corso…</span>
@@ -75,6 +91,7 @@
         <h2 id="heading"></h2>
         <button class="circle" id="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
+      <div id="detail" hidden></div>
       <div id="options" hidden>
         <div class="slot">
           <h3>App web</h3>
@@ -91,9 +108,12 @@
           <h3>Copia locale</h3>
           <p id="cache-info" role="status"></p>
           <p id="state-info"></p>
+          <button id="update">Cerca aggiornamenti</button>
+          <p id="update-status" role="status"></p>
           <button id="retry" hidden>Riprova il salvataggio</button>
           <button id="remove" class="danger" hidden>Rimuovi dati locali</button>
         </div>
+        <p>La pagina Personale resta nel browser. Chi usa questo schermo può aprirla. La pagina Oggi non mostra i tuoi dati.</p>
         <p>EchoRelay usa il browser. Alexa continua a gestire la voce e i tasti fisici. Questa pagina non richiede il microfono.</p>
       </div>
       <div id="minutes" hidden>
@@ -111,7 +131,7 @@
         <p>Il browser segnala quando la pagina viene nascosta o smette di aggiornarsi per oltre 30 secondi. Controlla di persona che sia ancora visibile. La prova non misura la voce.</p>
       </div>
       <div id="confirm" hidden>
-        <p>Rimuovi da questo browser il timer, la prova e i file offline di EchoRelay? Un’eventuale icona dell’app va rimossa dal menu del dispositivo.</p>
+        <p>Rimuovi da questo browser tutti i dati di EchoRelay, compresi widget personali, timer, prove e file offline? Un’eventuale icona dell’app va rimossa dal menu del dispositivo.</p>
         <button id="keep" class="primary">Annulla</button>
         <button id="erase" class="danger">Rimuovi dati</button>
         <p id="reset-info" role="status"></p>

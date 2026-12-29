@@ -1,11 +1,34 @@
 // Opt-in cache. Keep this worker scoped to the EchoRelay directory on shared hosts.
 const base = new URL(self.registration.scope);
 const prefix = 'EchoRelay/' + encodeURIComponent(base.pathname) + '/';
-const name = prefix + '1';
+const name = prefix + '2';
 const shell = [
-  './', 'app.css', 'icon.svg', 'lagoon.svg', 'manifest.webmanifest',
-  'images/app.png', 'images/app-large.png', 'app/main.js', 'app/state.js',
-  'app/view.js', 'app/device.js', 'app/offline.js',
+  './',
+  'app.css',
+  'icon.svg',
+  'lagoon.svg',
+  'manifest.webmanifest',
+  'images/app.png',
+  'images/app-large.png',
+  'dashboard.json',
+  'apri.html',
+  'app/device.js',
+  'app/main.js',
+  'app/offline.js',
+  'app/state.js',
+  'app/update.js',
+  'app/view.js',
+  'panel/board.css',
+  'panel/climate.js',
+  'panel/config.js',
+  'panel/controller.js',
+  'panel/editor.js',
+  'panel/elements.js',
+  'panel/limits.js',
+  'panel/storage.js',
+  'panel/usage-view.js',
+  'panel/weather.js',
+  'panel/widgets.js',
 ].map(path => new URL(path, base).href);
 const pages = new Set([base.pathname, base.pathname + 'index.html']);
 
@@ -36,8 +59,12 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
-  if (!event.ports[0] || !['check', 'restore'].includes(event.data)) return;
   if (!event.source || !event.source.url.startsWith(base.href)) return;
+  if (event.data === 'apply') {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+  if (!event.ports[0] || !['check', 'restore'].includes(event.data)) return;
   const result = event.data === 'restore' ? save().then(complete) : complete();
   event.waitUntil(result.catch(() => false).then(ok => event.ports[0].postMessage(ok)));
 });

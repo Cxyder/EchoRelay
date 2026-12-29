@@ -6,7 +6,7 @@ export function say(id, text) {
 }
 
 const titles = {
-  options: 'Impostazioni', minutes: 'Timer visivo', report: 'Prova di 8 ore', confirm: 'Rimuovere i dati?',
+  detail: 'Widget', options: 'Impostazioni', minutes: 'Timer visivo', report: 'Prova di 8 ore', confirm: 'Rimuovere i dati?',
 };
 let previous;
 export function openSheet(name) {
@@ -22,6 +22,7 @@ export function openSheet(name) {
 }
 
 export function closeSheet() {
+  el('sheet').dispatchEvent(new Event('panel-close'));
   el('overlay').hidden = true;
   el('panel').removeAttribute('aria-hidden');
   el('panel').removeAttribute('inert');
@@ -36,7 +37,7 @@ document.addEventListener('keydown', event => {
   if (el('overlay').hidden) return;
   if (event.key === 'Escape') closeSheet();
   if (event.key !== 'Tab') return;
-  const items = Array.from(el('sheet').querySelectorAll('button:enabled, a[href]')).filter(node => node.offsetWidth);
+  const items = Array.from(el('sheet').querySelectorAll('button:enabled, a[href], input:enabled, textarea:enabled, select:enabled, summary')).filter(node => node.offsetWidth);
   const first = items[0], last = items[items.length - 1];
   if (event.shiftKey && [first, el('sheet')].includes(document.activeElement)) {
     event.preventDefault();
@@ -102,7 +103,8 @@ const hour = ms => new Date(ms).toTimeString().slice(0, 5);
 export function paint({ deadline, trial }, now) {
   const timer = deadline ? duration(Math.max(0, deadline - now) + 999, false) : '';
   const expired = deadline > 0 && deadline <= now;
-  const clock = timer || hour(now);
+  const seconds = el('panel').classList.contains('seconds');
+  const clock = timer || (seconds ? new Date(now).toTimeString().slice(0,8) : hour(now));
   say('clock', clock);
   if (!deadline) el('clock').dateTime = clock;
   else el('clock').removeAttribute('datetime');

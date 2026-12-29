@@ -1,9 +1,12 @@
+import { boundedUpdate } from './update.js';
+import { dashboard } from '../panel/controller.js';
 import { localData, observe, start } from './state.js';
 import { closeSheet, el, notice, openSheet, paint, say, showStorage } from './view.js';
 import { fullscreen, installation, screenLock } from './device.js';
 import { dataKey, forgetOffline, offline } from './offline.js';
 
 const record = localData(dataKey);
+const board = dashboard(dataKey + '/personal/');
 const empty = () => ({ deadline: 0, trial: null });
 let state = record.read();
 let active = Boolean(state);
@@ -35,6 +38,7 @@ async function refresh(copy = false) {
 function launch() {
   if (active) return;
   active = true;
+  board.show(true);
   save();
   refresh(true);
   el('timer').focus({preventScroll:true});
@@ -66,6 +70,19 @@ el('install').onclick = el('offer').onclick = () => {
   install();
 };
 el('retry').onclick = () => refresh(true);
+el('update').onclick = async () => {
+  if (state.trial && !state.trial.reason) {
+    say('update-status','Concludi la prova prima di aggiornare.');
+    return;
+  }
+  el('update').disabled = true;
+  say('update-status','Verifico la versione…');
+  const result = await boundedUpdate();
+  el('update').disabled = false;
+  if (result === 'new') location.reload();
+  else if (result === 'web' && navigator.onLine) location.reload();
+  else say('update-status',result === 'current' ? 'Pannello aggiornato.' : 'Verifica non riuscita. Riprova con la rete attiva.');
+};
 el('wake').onclick = wake.toggle;
 el('remove').onclick = () => {
   say('reset-info', '');
@@ -76,6 +93,7 @@ el('keep').onclick = () => openSheet('options');
 function reset() {
   revision++;
   active = false;
+  board.show(false);
   saved = false;
   state = empty();
   mode = 'absent';
@@ -87,9 +105,10 @@ function reset() {
 el('erase').onclick = async () => {
   el('erase').disabled = true;
   const cleared = record.remove();
+  const personalCleared = board.clear();
   const removed = await forgetOffline();
   el('erase').disabled = false;
-  if (!removed || (!cleared && saved)) {
+  if (!removed || ((!cleared || !personalCleared) && saved)) {
     say('reset-info', 'Rimozione incompleta. Chiudi le altre schede del pannello e riprova.');
     return;
   }
@@ -121,6 +140,7 @@ function tick(reason = '') {
     state.trial = observe(state.trial, now, reason);
     if (state.trial.reason || now - lastSaved >= 60000) save();
   }
+  board.tick(now);
   paint(state, now);
 }
 
@@ -157,6 +177,7 @@ window.addEventListener('storage', event => {
 });
 
 showStorage(active, saved, mode);
+board.show(active);
 paint(state, Date.now());
 if (active) refresh();
 setInterval(() => tick(), 1000);
