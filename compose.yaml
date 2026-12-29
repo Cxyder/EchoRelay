@@ -1,0 +1,29 @@
+services:
+  relay:
+    build: .
+    environment:
+      ALEXA_SKILL_ID: ${ALEXA_SKILL_ID:-}
+      TRIAL_MODE: ${TRIAL_MODE:-passive}
+      TRIAL_MINUTES: ${TRIAL_MINUTES:-1}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - trials:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Optional short-lived HTTPS ingress. The default stack opens no tunnel.
+  tunnel:
+    profiles: [quick]
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://relay:8080
+    depends_on:
+      relay:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  trials:

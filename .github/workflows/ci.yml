@@ -26,3 +26,36 @@ jobs:
           path: artifacts/*.png
           retention-days: 7
           if-no-files-found: warn
+  service:
+    name: Test and run isolated Docker demo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run demo
+      - name: Check Compose and test the actual service without an Amazon account
+        env:
+          ALEXA_SKILL_ID: amzn1.ask.skill.11111111-2222-4333-8444-555555555555
+        run: |
+          set -euo pipefail
+          docker compose --profile quick config --quiet
+          docker compose up --wait --wait-timeout 80 --build relay
+          docker compose exec -T relay node tools/demo.mjs
+          docker compose exec -T relay node tools/report.mjs --json | grep -Fx '[]'
+          curl -fsS http://127.0.0.1:8080/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' http://127.0.0.1:8080/alexa)" = 400
+          docker compose restart relay
+          docker compose up --wait --wait-timeout 80 relay
+          docker compose exec -T relay node tools/report.mjs --json | grep -Fx '[]'
+          docker compose down -v
+      - name: Check the optional tunnel image without creating a tunnel
+        run: |
+          docker pull cloudflare/cloudflared:latest
+          docker run --rm --network none cloudflare/cloudflared:latest version

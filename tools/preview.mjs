@@ -31,8 +31,11 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, offline: true });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    // The device font is proprietary. The offline preview intentionally renders
+    // the sans-serif fallback and never fetches fonts, imagery or third-party assets.
     page.on('console', line => {
-      if (['error','warning'].includes(line.type())) console.log(line.type(), line.text().slice(0, 260));
+      if (['error','warning'].includes(line.type()) &&
+          !/FontUtils|ERR_INTERNET_DISCONNECTED/.test(line.text())) console.log(line.type(), line.text().slice(0, 260));
     });
     await page.evaluate(script => {
       const library = document.createElement('script');

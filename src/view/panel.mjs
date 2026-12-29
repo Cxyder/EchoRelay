@@ -8,7 +8,7 @@ const blue = '#A5C9FF';
 const stroke = '#34464C';
 const box = (items, options = {}) => ({ type: 'Container', items, ...options });
 const text = (value, size, options = {}) => ({
-  type: 'Text', text: value, fontSize: size + 'vh', color: paper,
+  type: 'Text', text: value, fontFamily: 'Amazon Ember Display, sans-serif', fontSize: size + 'vh', color: paper,
   maxLines: 1, textAlignVertical: 'center', ...options,
 });
 const line = () => ({ type: 'Frame', height: '1dp', width: '100%', backgroundColor: stroke });
@@ -55,7 +55,7 @@ function formatMinutes(total) {
 
 function running(trial, highlight) {
   const target = trial.minutes * 60_000;
-  const label = trial.mode === 'held' ? 'B   ·   Timer schermo sospeso richiesto' : 'A   ·   Attesa passiva';
+  const label = trial.mode === 'held' ? 'B   ·   Attesa estesa' : 'A   ·   Attesa passiva';
   const ask = "$" + "{elapsedTime >= " + target + " ? 'ORA PRONUNCIA' : 'ALLA FINE PRONUNCIA'}";
   return [
     gap(),
@@ -75,7 +75,7 @@ function running(trial, highlight) {
 
 const diagnosis = {
   literal: 'Parola nel dizionario',
-  alias: 'Variante del dizionario',
+  alias: 'Variante riconosciuta',
   entity: 'Associazione proposta da Alexa',
   ambiguous: 'Più risultati. Nessuna correzione.',
   unknown: 'Parola assente dal dizionario',
@@ -94,13 +94,13 @@ function plain(value) {
 function result(trial, kind, reading, highlight) {
   const matched = kind === 'probe' && trial.same;
   const message = matched ? 'CODICE DEL PANNELLO' :
-    (reading ? 'VALORE RICEVUTO DA ALEXA' : 'PANNELLO VOCALE');
+    (reading ? 'TESTO RICEVUTO DA ALEXA' : 'PANNELLO VOCALE');
   const value = matched ? trial.code : (reading ? plain(reading.raw) :
     (kind === 'help' ? 'Prova una parola' : kind === 'fallback' ? 'Frase non riconosciuta' : 'Nuova sessione'));
   const detail = matched ? 'Stessa sessione   ·   ' + duration(trial.elapsed) + ' dal lancio' :
     (reading ? diagnosis[reading.kind] : 'Per misurare il silenzio, avvia una nuova prova.');
   const prompt = matched ? 'Annota il codice e verifica il registro.' :
-    (reading?.name ? 'Dizionario   ·   ' + plain(reading.name) : 'Alexa, prova parola diorama');
+    (reading?.name ? 'Parola associata   ·   ' + plain(reading.name) : 'Alexa, prova parola diorama');
   return [
     gap(), text(message, 3.1, { color: highlight, fontWeight: 'bold' }),
     text(value, matched ? 20 : (value.length > 24 ? 6.1 : 8.6), {
