@@ -2,21 +2,31 @@
 
 **Can an Echo Show still route a question to the same skill after eight quiet hours?**
 
-EchoRelay is a self-hosted experiment for Echo Show. It pairs your observation of the screen with a record of the command and word that Alexa delivered. The first interaction model is Italian. The reference device for the planned hardware trial is an unmodified Echo Show 8 (3rd generation).
+[Start the four-second microphone test](https://cxyder.github.io/EchoRelay/) · [Guida italiana passo per passo](docs/INIZIA.it.md) · [Local model](docs/CONTESTO.it.md) · [Evidence](docs/EVIDENCE.md) · [CI](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
 
-[Guida italiana](docs/PROVA.it.md) · [Dizionario](docs/WORDS.it.md) · [Protocollo](docs/EVIDENCE.md) · [CI results](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
+EchoRelay measures three things separately. Can the browser hear sound? Does Alexa still route a spoken question to your skill after a long pause? Can a local language model recover a misheard word from the surrounding sentence? The first voice model is Italian. The reference hardware is a stock Echo Show 8 (3rd generation).
 
-| Before speaking | After the skill receives the question |
+| Browser microphone check | Optional local inference |
 | --- | --- |
-| ![EchoRelay asks Alexa, cosa significa diorama after a simulated eight hours](docs/images/question.png) | ![The slot contains dio ramo. The dictionary finds diorama and the panel shows a trial code.](docs/images/recognition.png) |
+| ![EchoRelay microphone test in a browser before pressing Start](docs/images/silk.png) | ![An Italian question with a split word and the proposed correction shown separately](docs/images/context.png) |
 
-*Reference renders from the actual APL documents using a virtual clock and synthetic input. Physical results are pending.*
+*The browser is running in Chromium. The native APL panel uses synthetic text in Amazon’s reference renderer. A physical Echo Show trial is still pending.*
+
+### Try the microphone first
+
+Open [cxyder.github.io/EchoRelay/](https://cxyder.github.io/EchoRelay/) **on the Echo** in Silk. Tap **Avvia il test**, allow microphone access if prompted and count aloud to four. Repeat in silence to check background noise. No setup, host or Amazon developer account is required for this test.
+
+- **Segnale** means measurable sound reached the page. It does not prove speech quality, background capture or wake-word support.
+- **Silenzio** means there was a track with too little signal. **Solo accesso** means the browser provided a track without a usable measurement.
+- **Bloccato**, **API assente** and **Assente** distinguish denied access, a missing browser API and a missing audio input.
+
+The static page requests audio only after a tap. It never uploads or saves audio. The skill uses a separate Amazon-managed path and may work even when the browser test fails.
 
 ## What you can test
 
 - **Display.** Compare an APL duration hint with a second trial that adds one bounded screen lock. Both use a local clock. No background pings or automatic relaunches.
 - **Voice routing.** Ask the displayed question without naming the skill. Compare the session, document token when available, time of the first command and the four digits spoken by EchoRelay.
-- **Recognition.** Compare a free phrase with a custom vocabulary. The panel shows the slot supplied by Alexa separately from any dictionary match. A recognized alias can help with recurring splits such as *dio ramo* for *diorama*.
+- **Recognition.** Compare a [free phrase and the example vocabulary](docs/WORDS.it.md), or try a full sentence with a local model. The context mode needs no hand-written correction list.
 
 Amazon [documents up to 30 additional seconds](https://developer.amazon.com/en-US/docs/alexa/custom-skills/manage-skill-session-and-session-attributes.html) for a follow-up with the microphone closed on screen devices. Start with a **15-second control**. Longer intervals test what happens outside that window. Alexa can dismiss the panel, answer the question itself or close the session. A screen that remains visible proves only what you see at that moment. The experiment records each signal independently. It never keeps the microphone open.
 
@@ -31,6 +41,18 @@ sh relay.sh demo
 ```
 
 The demo uses an in-memory database, synthetic Alexa envelopes and a virtual eight-hour jump. It starts no HTTP listener or public tunnel. Expect `delaySeconds: 28800` and an `unconfirmed` outcome because there is no human observation.
+
+### Try the optional local model
+
+On the same Linux host run the following commands. The first pulls Ollama and [Qwen3 4B Instruct](https://ollama.com/library/qwen3:4b-instruct), about 2.5 GB of weights in addition to the container images. It warms the model without opening a public port. Type a sentence when prompted, for example *come funziona il micro scopio per vedere le cellule*.
+
+```sh
+sh relay.sh local
+sh relay.sh interpret
+sh relay.sh benchmark
+```
+
+The benchmark uses 40 synthetic Italian inputs. A small, automatically installed Italian lexicon generates up to two alternatives. The local model can select one or keep the original. It cannot issue commands. Short, ambiguous, missing or slow responses may yield no suggestion. See the [Italian guide](docs/CONTESTO.it.md) for limitations and reporting. Run `sh relay.sh stop` when done.
 
 ## Run it on an Echo Show
 
@@ -55,6 +77,8 @@ sh relay.sh quick passive 480 diorama
 # Finish and record trial A before starting B.
 sh relay.sh quick held 480 diorama
 ```
+
+For a sentence trial use `sh relay.sh quick passive 15s --context`. Rebuild the interaction model if it predates `ContextIntent`. Launch the panel and ask **“Alexa, come posso osservare le cellule al microscopio?”** after the wait. The skill receives the part captured by the phrase slot. The original slot and any suggestion are returned to Amazon for display. A four-digit reply checks delivery independently of correction quality.
 
 Use `start` instead of `quick` with your own proxy. The tunnel URL can change. Check it before every launch. The temporary service has no uptime guarantee. A stable endpoint makes long trials easier to interpret.
 
@@ -82,6 +106,8 @@ The SQLite volume stores trial identifiers, pseudonymous correlation keys, timin
 - `src/model/` owns vocabulary, trial storage and evidence rules. `src/controller.mjs` routes requests. `src/view/` generates APL and speech. `src/http.mjs` checks identity, freshness and the Amazon signature before dispatch.
 - With Node.js 24, run `npm ci --ignore-scripts`, `npm test` and `npm run demo`. Run `npm run model` after changing the example vocabulary. Use a [private vocabulary](docs/WORDS.it.md) for your own words.
 - `npm run preview` uses Playwright, Chrome and Amazon's [APL Web Viewhost](https://github.com/alexa/apl-viewhost-web). Set `CHROME_PATH` if necessary. Only the test runner fetches the pinned reference bundle. Screenshots use a fallback font and live under `artifacts/`.
-- GitHub Actions checks the model, runs the test suite, starts the container on Linux and renders eight states at three viewport sizes. It never contacts a personal Echo or opens a tunnel.
+- Run `node tools/check-mic.mjs` with Chrome for the microphone page. The browser test uses a synthetic source, checks for unexpected requests and verifies that capture stops.
+- GitHub Actions checks the interaction model, runs the test suite, starts the container on Linux and renders twelve APL states at three viewport sizes. It never contacts a personal Echo or opens a tunnel. Routine CI uses test doubles for inference. Run the separate benchmark for real CPU timings.
+- EchoRelay's code is MIT. The optional [dictionary-it](https://www.npmjs.com/package/dictionary-it) data package is GPL-3.0 and lives under `lexicon/` when installed. Keep the upstream license with the data. The model and runtime have their own licenses.
 
 This prototype does not connect to ChatGPT Dot or Muse, change firmware or replace Alexa. Its purpose is to establish what the stock device can actually do before adding an agent.

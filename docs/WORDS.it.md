@@ -1,4 +1,6 @@
-# Quando Alexa capisce «dio ramo»
+# Riconoscimento di parole singole
+
+Questa prova verifica come Alexa associa una variante esplicita a una parola. Per interpretare una frase senza gestire un elenco di errori, segui la [guida del modello locale](CONTESTO.it.md).
 
 [Guida alla prova](PROVA.it.md) · [Dizionario di esempio](../vocabulary.json)
 

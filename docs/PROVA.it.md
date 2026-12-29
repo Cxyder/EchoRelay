@@ -1,4 +1,6 @@
-# Provare EchoRelay su un Echo Show
+# Prova di durata con codice o parola singola
+
+Per iniziare da zero segui la [guida completa](INIZIA.it.md). Per le frasi intere senza correzioni manuali usa il [modello locale](CONTESTO.it.md). Qui trovi il protocollo di controllo senza modello.
 
 [Panoramica in inglese](../README.md) · [Dizionario](../vocabulary.json) · [Modello italiano](../skill/it-IT.json)
 
@@ -19,7 +21,7 @@ Il primo traguardo è verificare se, dopo otto ore senza interazioni, puoi dire 
 
 Il progetto non richiede AWS, Home Assistant, Windows, abbonamenti AI, credenziali Dot o Muse. Un NAS o un Raspberry Pi con Docker per Linux può ospitarlo. I test automatizzati coprono Linux x86-64. Altri processori richiedono verifica. Usa un host di tua proprietà, con orario sincronizzato e sospensione disattivata per tutta la prova.
 
-Il software è MIT. Con hardware e connettività già disponibili, la prova rapida è progettata per costare **0 $ aggiuntivi**. Restano a tuo carico elettricità, connessione ed eventuali servizi scelti. La voce passa da Amazon anche con un server di proprietà.
+Il codice di EchoRelay è MIT. Con hardware e connettività già disponibili, la prova rapida è progettata per costare **0 $ aggiuntivi**. Restano a tuo carico elettricità, connessione ed eventuali servizi scelti. La voce passa da Amazon anche con un server di proprietà.
 
 ## 2. Avvia la demo sul server scelto
 
@@ -133,4 +135,4 @@ Il comando ferma anche il tunnel e conserva il volume con i dati. Per cambiare d
 - **Nessun evento.** Sul server prova `curl -fsS http://127.0.0.1:8080/healthz` e `docker compose logs relay`. Il controllo locale non dimostra l'accessibilità da Amazon.
 - **Richiesta rifiutata.** Verifica Skill ID, orario del server e intestazioni del proxy. Aprire `/alexa` nel browser produce intenzionalmente 404. Una POST senza firma valida deve essere rifiutata.
 - **La Home ritorna.** È un possibile esito. Annota quando l'hai vista e verifica un controllo positivo separato con un nuovo lancio.
-- **Alexa sbaglia una parola.** Segui la [prova del dizionario](WORDS.it.md). La skill riceve i valori estratti da Alexa. L'audio dei microfoni rimane fuori dalla sua portata.
+- **Alexa sbaglia una parola.** Segui la [prova del dizionario](WORDS.it.md). Per un confronto su frasi intere usa la modalità [locale](CONTESTO.it.md). La skill riceve i valori estratti da Alexa. L'audio dei microfoni rimane fuori dalla sua portata.

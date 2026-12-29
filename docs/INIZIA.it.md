@@ -1,0 +1,129 @@
+# Provare EchoRelay in italiano
+
+[Apri il test in Silk](https://cxyder.github.io/EchoRelay/) · [Modello per Alexa](../skill/it-IT.json) · [Come funziona la correzione](CONTESTO.it.md) · [Come leggere il registro](EVIDENCE.md)
+
+**Parti dal test del microfono.** Bastano l’Echo e quattro secondi. Poi puoi scegliere se provare il modello locale con testo digitato o collegare una skill di sviluppo. Le tre prove sono indipendenti.
+
+| Prova | Che cosa puoi verificare | Cosa ti serve |
+| --- | --- | --- |
+| Browser | Se Silk riceve un segnale dal microfono in primo piano | Echo Show con accesso a Internet |
+| Frase locale | Se il modello trova una correzione in tempo | Server Linux con Docker |
+| Skill italiana | Se il servizio riceve la domanda, in quale sessione e con quale testo | Echo Show, server Linux, account Amazon Developer e HTTPS |
+
+EchoRelay è un prototipo diagnostico. La skill può rileggere una parola e mostrare una possibile interpretazione. Non fornisce risposte generali, non si collega a Dot o Muse e non installa un altro sistema operativo.
+
+## 1. Controlla il microfono senza server
+
+1. Sull’Echo Show di’ **«Alexa, apri Silk»**. Inserisci `https://cxyder.github.io/EchoRelay/` nella barra degli indirizzi. Controlla di aver aperto la pagina sull’Echo, perché la prova misura il dispositivo che la esegue.
+2. Lascia libero il microfono, tocca **Avvia il test** e consenti l’accesso se richiesto. Conta da uno a quattro.
+3. Leggi la dicitura sopra il titolo. Ripeti in silenzio per vedere se il rumore di fondo basta a far scattare il test.
+
+![Schermata iniziale della prova del microfono](images/silk.png)
+
+| Esito | Significato e passo successivo |
+| --- | --- |
+| Segnale | Sono arrivate variazioni audio. Ripeti con voce e silenzio. Resta da verificare la qualità del parlato e cosa succede quando Silk perde il primo piano. |
+| Silenzio | Il browser ha aperto una traccia con segnale debole o nullo. Controlla il tasto muto e riprova da vicino. |
+| Solo accesso | È arrivata una traccia, ma Web Audio non ne ha misurato i campioni. |
+| Bloccato | Permesso negato dal sito, dal browser o dal sistema. Controlla i permessi di Silk, se disponibili. |
+| API assente / Assente | Il browser non offre la richiesta di accesso oppure non trova un ingresso audio utilizzabile. |
+| Contesto / Attesa / Interrotto / Errore | Apri direttamente l’indirizzo HTTPS, lascia la pagina in primo piano e ripeti. |
+
+Il test chiede solo l’audio e misura il livello in memoria. Ferma le tracce alla fine, all’interruzione e quando la pagina viene nascosta. Non registra file, non invia campioni e non trascrive. GitHub serve i file della pagina. Un segnale può provenire da rumori anche senza voce. Il test non dimostra l’ascolto continuo, il riconoscimento di una parola di attivazione o il funzionamento in background.
+
+**Un esito negativo non impedisce di provare la skill.** Il sistema Alexa gestisce i propri microfoni separatamente dal browser.
+
+## 2. Scegli un host per le prove successive
+
+Usa un host Linux sempre acceso con Docker Engine, Git, Compose v2 con supporto per `--wait` e orologio sincronizzato. I test su GitHub usano Linux x86-64. Il modello richiede più risorse della sola dashboard. Per il primo tentativo consigliamo un mini PC o NAS con almeno 8 GB di RAM disponibili e 20 GB di disco libero. È un margine pratico, non una specifica minima verificata. La prova locale ti dice se la tua CPU è abbastanza veloce. Non serve Windows.
+
+Con hardware e connettività già disponibili puoi effettuare le prove senza costi aggiuntivi per API o hosting. Restano a tuo carico il server, la corrente e la connessione. Non servono un account AWS, una carta per le API AI o un account Cloudflare per la prova temporanea.
+
+Esegui tutti i comandi sul server, dalla cartella del progetto.
+
+```sh
+docker compose version
+git clone https://github.com/Cxyder/EchoRelay.git
+cd EchoRelay
+sh relay.sh demo
+```
+
+Se avevi già clonato il progetto, entra nella tua copia pulita del ramo `main` e usa `git pull --ff-only`. La [demo](../tools/demo.mjs) usa solo eventi e tempo simulati. Controlla che mostri `delaySeconds` pari a 28800 e `unconfirmed`. Non dimostra otto ore di funzionamento dell’Echo.
+
+## 3. Prova frasi intere senza Alexa
+
+Salta questo punto se vuoi misurare soltanto la durata della dashboard. Il primo comando scarica Ollama e circa 2,5 GB di pesi del modello. Il server può impiegare alcuni minuti. Il comando non apre porte pubbliche.
+
+```sh
+sh relay.sh local
+sh relay.sh interpret
+```
+
+Al prompt scrivi **come funziona il micro scopio per vedere le cellule** e premi Invio. Il testo contiene un errore simulato. Cerca `suggested` e `microscopio`. Esegui di nuovo `sh relay.sh interpret` con una frase già corretta e con un tuo esempio. Non è necessario modificare il dizionario.
+
+```sh
+sh relay.sh benchmark
+```
+
+Il confronto usa 40 frasi sintetiche. Leggi anche `incomplete` e `falseSuggestion`. Se il modello supera spesso 4800 ms, la skill potrebbe non riuscire a mostrare una proposta in tempo. La prova digitata può attendere più a lungo. [Dettagli e limiti del modello](CONTESTO.it.md).
+
+## 4. Crea la skill di sviluppo
+
+1. Apri la [console Alexa Developer](https://developer.amazon.com/alexa/console/ask) con lo stesso account Amazon usato sull’Echo. Se necessario, completa la [registrazione gratuita](https://developer.amazon.com/en-US/docs/alexa/ask-overviews/create-developer-account.html).
+2. Crea una skill **Custom**, lingua **Italiano (IT)**, nome visualizzato **EchoRelay**. Scegli hosting proprio (**Provision your own**) e un modello vuoto.
+3. In **Build → Interfaces** abilita **Alexa Presentation Language** e salva.
+4. In **Interaction Model → JSON Editor** incolla tutto il [JSON italiano](../skill/it-IT.json). Salva e avvia **Build Model**. Se avevi creato la prima versione della skill, sostituisci il vecchio modello e ricostruiscilo. Cerca `ContextIntent` per confermare l’aggiornamento.
+5. Copia lo **Skill ID**. Inizia con `amzn1.ask.skill.`. Torna sul server. Tieni riservati ID, file `.env` e indirizzo temporaneo.
+
+## 5. Collega l’Echo
+
+```sh
+sh relay.sh quick passive 15s --context
+```
+
+Se vuoi la sola dashboard usa `sh relay.sh quick passive 15s -`. Alla prima richiesta incolla solo lo Skill ID. Il file `.env` rimane sull’host. Il comando `quick` apre un [tunnel HTTPS temporaneo](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). Cloudflare gestisce il traffico. L’indirizzo e la disponibilità possono cambiare. Se disponi già di un dominio e di un proxy, usa `start` e segui le [istruzioni HTTPS](PROVA.it.md#opzione-con-proxy-proprio).
+
+1. Copia l’intero indirizzo HTTPS stampato dal server, compreso `/alexa`. **GitHub Pages ospita solo il test del microfono.** Il suo URL non può ricevere le richieste della skill.
+2. In **Build → Endpoint** scegli **HTTPS**, inserisci l’URL nella regione predefinita e seleziona l’opzione wildcard per un certificato `*.trycloudflare.com`. Salva.
+3. In **Test** attiva **Development**. Verifica che la skill di sviluppo sia abilitata sull’account dell’Echo e che la lingua sia italiano. Non serve pubblicarla sullo store.
+4. Di’ **«Alexa, apri pannello vocale»**. Annota l’ID di otto caratteri. Al termine della risposta avvia un cronometro indipendente.
+5. Dopo 15 secondi guarda se è visibile lo stesso pannello e chiedi **«Alexa, come posso osservare le cellule al microscopio?»**. Pronuncia normalmente la parola intera. Puoi iniziare anche con «perché», «dove», «quando», «quanto», «secondo te» o «interpreta». Il modello riceve solo la parte dopo l’inizio della domanda. Usa almeno cinque parole dopo il prefisso. Un codice di quattro cifre indica che EchoRelay ha ricevuto la domanda nella stessa sessione.
+6. Annota il codice udito. Se Alexa risponde per conto suo, annota l’assenza del codice e verifica il registro prima di riaprire la skill.
+
+## 6. Registra una prova e ripetila
+
+```sh
+sh relay.sh report
+sh relay.sh note 32db91a7 visible bare 4172
+sh relay.sh report --json 32db91a7
+```
+
+Sostituisci ID e codice con quelli effettivi. Usa `gone` se il pannello è sparito, `named` se hai detto il nome della skill e `none` se non hai sentito il codice. La nota si inserisce una sola volta. [Tutti i campi e gli esiti](EVIDENCE.md).
+
+Controlla `sameSession`, `delaySeconds` e `contextResult` separatamente. Una proposta sbagliata non esclude che la domanda sia arrivata alla skill. Un esito `corroborated-at-checkpoint` conferma i riscontri a quell’istante. Non dimostra visibilità continua.
+
+Per ogni riga apri una **nuova prova**, verifica l’URL e ripeti i punti 5 e 6. Per isolare un errore di riconoscimento o di configurazione, prova anche `sh relay.sh quick passive 15s -` con «Alexa, qual è il codice del pannello?».
+
+| Comando sul server | Attesa prima di parlare |
+| --- | --- |
+| `sh relay.sh quick passive 1 --context` | 1 minuto |
+| `sh relay.sh quick held 1 --context` | 1 minuto con blocco temporaneo del timer dello schermo |
+| `sh relay.sh quick passive 30 --context` | 30 minuti |
+| `sh relay.sh quick passive 480 --context` | 8 ore, prova A |
+| `sh relay.sh quick held 480 --context` | 8 ore, prova B |
+
+Se a un minuto entrambe le modalità falliscono regolarmente, chiarisci prima il motivo. [Amazon descrive fino a 30 secondi aggiuntivi](https://developer.amazon.com/en-US/docs/alexa/custom-skills/manage-skill-session-and-session-attributes.html) per una sessione con microfono chiuso. [Il timer dello schermo](https://developer.amazon.com/en-US/docs/alexa/alexa-presentation-language/apl-base-command-properties.html#screenlock) e la sessione vocale sono separati. La skill non può imporsi come assistente italiano predefinito.
+
+## 7. Ferma il servizio
+
+```sh
+sh relay.sh stop
+```
+
+Il comando chiude anche il tunnel e spegne il modello. Conserva i pesi e il registro nei volumi Docker. Quando concludi le prove, disattiva **Development** nella console ed elimina o sostituisci l’endpoint temporaneo. Evita di condividere il database, l’URL, screenshot con identificativi o frasi personali.
+
+## Se vuoi proprio sostituire Alexa
+
+L’[elenco dei modelli di Echo Dot Assist](https://github.com/Gamer92000/echo-dot-assist/blob/main/devices/MODELS.md) distingue l’Echo Show 8 di terza generazione, R85SD6, dalle prime due. Al momento della verifica la terza generazione non è supportata. Un fork della skill non installa software sul dispositivo.
+
+Se Silk dà **Segnale**, vale la pena verificare separatamente una trascrizione volontaria in primo piano. La pagina pubblicata si limita a misurare il livello audio. Se Silk non dà accesso e vuoi togliere Amazon dal percorso vocale, la soluzione verificabile richiede un altro ingresso audio. Su un dispositivo Android disponibile puoi provare [Assist](https://www.home-assistant.io/voice_control/android/) con un server [Home Assistant locale, Whisper e Piper](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/). È un progetto separato. Usa il microfono del telefono, non quello dell’Echo.

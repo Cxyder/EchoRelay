@@ -1,6 +1,6 @@
 # Leggere una prova
 
-[Procedura completa](PROVA.it.md) · [Riconoscimento in italiano](WORDS.it.md)
+[Procedura completa](INIZIA.it.md) · [Riconoscimento di parole](WORDS.it.md) · [Modello locale](CONTESTO.it.md)
 
 L'esperimento separa quattro fatti. Uno schermo ancora acceso, una domanda arrivata alla skill, una risposta nella stessa sessione e una parola interpretata correttamente possono dare quattro risultati diversi.
 
@@ -17,13 +17,14 @@ Il comando elenca le 50 prove più recenti. Passa l'ID del display per leggerne 
 | Segnale | Come interpretarlo |
 | --- | --- |
 | `aplRequested` | Il dispositivo ha dichiarato APL e la skill ha preparato un pannello. Verifica a vista che sia comparso. |
-| `firstRequest` | Primo comando ricevuto dopo il lancio. `probe` per il codice, `meaning` per la domanda sulla parola. |
+| `firstRequest` | Primo comando ricevuto dopo il lancio. `probe` per il codice, `meaning` per la domanda sulla parola, `context` per la frase. |
 | `targetSeconds` | Durata impostata, ad esempio 15 per il controllo breve o 28800 per otto ore. `targetMinutes` esprime la stessa durata in minuti. |
 | `delaySeconds` | Secondi trascorsi sul server fino al primo comando. Non misura il rumore né l'attività di altre skill. |
 | `sameSession` | Coincidenza dell'identificativo Amazon e flag `new=false`. |
 | `document` | `match` per lo stesso token APL, `different` per un altro documento, `unknown` se manca il token. Il token da solo non certifica la visibilità. |
 | `endBeforeRequest` | La skill ha ricevuto un evento di fine prima della domanda. La sua assenza lascia aperta la possibilità di una chiusura non segnalata. |
 | `wordResolution` e `wordComparison` | Tipo di associazione e confronto con la parola attesa. Sono indipendenti dall'esito della sessione. |
+| `contextResult` | Esito del primo comando se è una frase con `ContextIntent`. Vedi gli [esiti del modello](CONTESTO.it.md#tempi-ed-esiti). Il tempo viene rilevato all’arrivo del comando, prima dell’inferenza. |
 | `observation` | Nota inserita manualmente. Amazon non indica alla skill la formula precisa usata per invocarla. |
 
 EchoRelay collega un comando in una nuova sessione alla prova recente dello stesso utente e dispositivo solo per spiegare l'accaduto. In questa circostanza non restituisce il vecchio codice. L'apertura di un altro pannello sullo stesso dispositivo interrompe una prova senza domanda.
@@ -46,6 +47,8 @@ EchoRelay collega un comando in una nuova sessione alla prova recente dello stes
 | `screen-not-confirmed` | L'operatore ha visto un'altra schermata o non ha potuto controllare. |
 | `bare-phrase-not-confirmed` | Nome della skill usato, prova interrotta o invocazione incerta. |
 | `spoken-code-not-confirmed` | Codice mancante o diverso. Il codice ha solo scopo diagnostico e non autentica nessuno. |
+
+Una sessione può ottenere `corroborated-at-checkpoint` anche con `contextResult` pari a `timeout`. Significa che la domanda ha raggiunto EchoRelay e l’utente ha sentito il codice, ma il modello non ha risposto in tempo. Per la prova di riconoscimento conta separatamente le proposte corrette, gli errori, le astensioni e i tentativi senza consegna.
 
 Il risultato riguarda un singolo istante, un modello, una versione software e una configurazione. La presenza continua del pannello durante l'intera attesa non è deducibile dal registro. Una risposta corretta di Alexa fuori dalla skill non convalida la prova.
 

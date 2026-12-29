@@ -106,7 +106,7 @@ test('local HTTP client pins its endpoint, checks model identity and accepts an 
 test('routing evidence survives asynchronous review without storing a sentence', async t => {
   const r = rig(t, { reviewer: review });
   const { token, document } = r.send().directives[0];
-  assert.match(JSON.stringify(document), /secondo te/);
+  assert.match(JSON.stringify(document), /come posso osservare le cellule/);
   r.advance(hours(8));
   const msg = r.message('ContextIntent', { slots, token });
   const answer = await r.dispatch(msg);
@@ -161,7 +161,8 @@ test('the spoken example supplies enough words after Alexa removes the carrier p
   assert.deepEqual(intent.slots, [{ name: 'frase', type: 'AMAZON.SearchQuery' }]);
   assert.ok(intent.samples.includes('secondo te {frase}'));
   assert.ok(intent.samples.every(sample => /^.+ \{frase\}$/.test(sample)));
-  const question = contextPrompt.split('Alexa, secondo te ')[1];
+  for (const prefix of ['come', 'perché', 'quanto', 'quando', 'dove']) assert.ok(intent.samples.includes(prefix + ' {frase}'));
+  const question = contextPrompt.split('Alexa, come ')[1];
   assert.ok(question);
   assert.notEqual(alternatives(question, words).kind, 'short');
 });

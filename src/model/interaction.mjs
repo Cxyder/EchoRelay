@@ -37,7 +37,10 @@ export function interactionModel(vocabulary) {
           {
             name: 'ContextIntent',
             slots: [{ name: 'frase', type: 'AMAZON.SearchQuery' }],
-            samples: ['interpreta {frase}', 'secondo te {frase}', 'correggi la frase {frase}', 'rileggi {frase}'],
+            samples: [
+              'interpreta {frase}', 'secondo te {frase}', 'correggi la frase {frase}', 'rileggi {frase}',
+              'come {frase}', 'perché {frase}', 'dove {frase}', 'quando {frase}', 'quanto {frase}',
+            ],
           },
           ...builtins.map(key => ({ name: 'AMAZON.' + key + 'Intent', samples: [] })),
         ],

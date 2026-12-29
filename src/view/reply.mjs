@@ -20,7 +20,7 @@ function say(kind, trial, reading) {
     const intro = { alias: 'Variante riconosciuta. ', literal: 'Parola riconosciuta. ', entity: 'Alexa suggerisce. ' };
     return intro[reading.kind] + reading.name + '.';
   }
-  if (kind === 'help' && trial.localContext) return 'Di’ Alexa, secondo te, seguito da una domanda completa.';
+  if (kind === 'help' && trial.localContext) return 'Prova a dire, Alexa, come posso osservare le cellule al microscopio?';
   if (kind === 'help') return 'Chiedi qual è il codice del pannello. Per il dizionario, di’ prova parola diorama.';
   return 'Non ho riconosciuto il comando. Prova con codice del pannello.';
 }

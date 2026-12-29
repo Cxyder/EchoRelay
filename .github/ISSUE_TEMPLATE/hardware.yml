@@ -52,6 +52,7 @@ body:
       options:
         - Wake word and code question
         - Wake word and vocabulary question
+        - Wake word and contextual question
         - Explicit invocation with skill name
         - Interrupted or uncertain
     validations:
@@ -60,6 +61,6 @@ body:
     id: outcome
     attributes:
       label: What happened
-      description: Report attempts, deliveries, whether the code matched, sameSession, document, wordResolution, wordComparison, barriers and positive controls. Remove identifiers.
+      description: Report attempts, deliveries, whether the code matched, sameSession, document, wordResolution, wordComparison, contextResult, barriers and positive controls. Remove identifiers.
     validations:
       required: true

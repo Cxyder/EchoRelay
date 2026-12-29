@@ -73,7 +73,12 @@
             "interpreta {frase}",
             "secondo te {frase}",
             "correggi la frase {frase}",
-            "rileggi {frase}"
+            "rileggi {frase}",
+            "come {frase}",
+            "perché {frase}",
+            "dove {frase}",
+            "quando {frase}",
+            "quanto {frase}"
           ]
         },
         {
