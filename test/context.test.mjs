@@ -5,9 +5,11 @@ import { reviewer } from '../src/model/reviewer.mjs';
 import { localChoice, digest, model } from '../src/model/local.mjs';
 import { rig, hours, skill } from './fixtures.mjs';
 import { summarize } from '../src/model/evidence.mjs';
-import { configuration } from '../src/model/config.mjs';
+import { configuration, loadWords } from '../src/model/config.mjs';
+import { interactionModel } from '../src/model/interaction.mjs';
+import { contextPrompt } from '../src/view/context.mjs';
 
-const words = headwords('5\n/ Header\nmicroscopio/O\nfotovoltaico/p\ndiorama/R\nRoma/Q\npallacanestro\npizza/Q\ncanto/O');
+const words = headwords('7\n/ Header\nmicroscopio/O\nfotovoltaico/p\ndiorama/R\nRoma/Q\npallacanestro\npizza/Q\ncanto/O');
 const raw = 'come posso costruire un dio ramo per il mio plastico ferroviario';
 const slots = { frase: { value: raw } };
 const choose = async rows => rows.findIndex(text => text.includes('diorama'));
@@ -27,7 +29,7 @@ test('context is opt-in and does not change manual or free controls', async t =>
 });
 
 test('generic joins, single-letter errors and unchanged alternatives need no alias map', async () => {
-  assert.deepEqual([...words], ['microscopio', 'fotovoltaico', 'diorama', 'pallacanestro']);
+  assert.deepEqual([...words], ['microscopio', 'fotovoltaico', 'diorama', 'pallacanestro', 'pizza', 'canto']);
   for (const [value, expected] of [
     [raw, 'diorama'], ['come funziona il micro scopio per vedere le cellule', 'microscopio'],
     ['quanto produce un pannello foto voltaico al giorno', 'fotovoltaico'],
@@ -151,4 +153,36 @@ test('expired HTTP budget is visible on the panel without hiding a successful de
   const result = summarize(r.report()[0]);
   assert.equal(result.contextResult, 'timeout');
   assert.equal(result.outcome, 'corroborated-at-checkpoint');
+});
+
+test('the spoken example supplies enough words after Alexa removes the carrier phrase', () => {
+  const language = interactionModel(loadWords()).interactionModel.languageModel;
+  const intent = language.intents.find(choice => choice.name === 'ContextIntent');
+  assert.deepEqual(intent.slots, [{ name: 'frase', type: 'AMAZON.SearchQuery' }]);
+  assert.ok(intent.samples.includes('secondo te {frase}'));
+  assert.ok(intent.samples.every(sample => /^.+ \{frase\}$/.test(sample)));
+  const question = contextPrompt.split('Alexa, secondo te ')[1];
+  assert.ok(question);
+  assert.notEqual(alternatives(question, words).kind, 'short');
+});
+
+test('different clocks cannot let slow processing inflate a silence measurement', async t => {
+  let r;
+  const slow = reviewer({ words, choose: () => { r.advance(5000); return 1; } });
+  r = rig(t, { minutes: 0.25, reviewer: slow });
+  r.send();
+  r.advance(12000);
+  await r.dispatch(r.message('ContextIntent', { slots }));
+  const [rec] = r.report();
+  assert.equal(summarize(rec).delaySeconds, 12);
+  assert.ok(summarize(rec).barriers.includes('early'));
+});
+
+test('suggested replacements remain advisory on voice-only hardware', async t => {
+  const r = rig(t, { reviewer: review, display: false });
+  r.send();
+  const response = await r.dispatch(r.message('ContextIntent', { slots }));
+  assert.match(response.outputSpeech.text, /Forse intendevi/);
+  assert.equal(response.directives, undefined);
+  assert.equal(response.shouldEndSession, true);
 });

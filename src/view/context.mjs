@@ -1,4 +1,4 @@
-export const contextPrompt = 'Alexa, secondo te come funziona un microscopio?';
+export const contextPrompt = 'Alexa, secondo te come si usa un microscopio?';
 
 const labels = {
   'different-session': 'Sessione diversa. Apri di nuovo pannello vocale.',
