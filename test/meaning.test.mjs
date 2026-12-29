@@ -39,7 +39,7 @@ test('wrong question never substitutes for the expected one', t => {
 });
 
 test('reject invalid trials before listening on a port', () => {
-  for (const change of [{ minutes: 0 }, { minutes: 721 }, { minutes: 1.5 }, { mode: 'other' }, { word: 'unlisted' }]) {
+  for (const change of [{ minutes: 0 }, { minutes: 0.5 }, { minutes: 721 }, { minutes: 1.5 }, { mode: 'other' }, { word: 'unlisted' }]) {
     assert.throws(() => controller({ vocabulary: loadWords(), mode: 'held', minutes: 1, ...change }));
   }
 });

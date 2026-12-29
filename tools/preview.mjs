@@ -15,6 +15,7 @@ assert.equal(createHash('sha256').update(bundle).digest('hex'),
   'Unexpected APL reference renderer. Review the upstream package before updating.');
 const trial = { id: '32db91a7', code: '4172', mode: 'held', minutes: 480, same: true, elapsed: 28_866_000 };
 const cases = {
+  baseline: panel({ ...trial, minutes: 0.25, mode: 'passive' }, 'launch'),
   wait: panel(trial, 'launch'),
   passive: panel({ ...trial, mode: 'passive' }, 'launch'),
   natural: panel({ ...trial, word: 'diorama' }, 'launch'),
@@ -71,12 +72,16 @@ try {
       await page.waitForFunction(() => document.body.innerText.includes('EchoRelay'), null, {timeout: 5000});
       // Viewhost starts elapsedTime on its first animation frame, after init().
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      if (['wait', 'passive', 'natural'].includes(name)) {
-        const half = name === 'natural' ? 8 * 3600 + 34 : 4 * 3600 + 12 * 60 + 30;
-        clock += half * 1000;
+      const jumps = {
+        baseline: [15, '00:00:15'], natural: [8 * 3600 + 34, '08:00:34'],
+        wait: [4 * 3600 + 12 * 60 + 30, '04:12:30'], passive: [4 * 3600 + 12 * 60 + 30, '04:12:30'],
+      };
+      if (jumps[name]) {
+        const [seconds, time] = jumps[name];
+        clock += seconds * 1000;
         await page.clock.setFixedTime(clock);
         await page.waitForFunction(expected => document.body.innerText.includes(expected),
-          name === 'natural' ? '08:00:34' : '04:12:30', {timeout: 5000})
+          time, {timeout: 5000})
           .catch(async error => { console.log(name, await page.locator('body').innerText()); throw error; });
       }
       const result = await page.evaluate(() => ({ text: document.body.innerText, errors: window.presentationErrors }));
@@ -84,6 +89,7 @@ try {
       await page.screenshot({path: 'artifacts/' + name + '-' + width + '.png'});
       assert.deepEqual(errors.concat(result.errors), []);
       assert.match(result.text, /32DB91A7/);
+      if (name === 'baseline') assert.match(result.text, /Obiettivo\s+15 s[\s\S]*ORA PRONUNCIA[\s\S]*codice del pannello/);
       if (name === 'code') assert.match(result.text, /4172/);
       if (['alias','meaning'].includes(name)) assert.match(result.text, /dio ramo[\s\S]*diorama/);
       if (name === 'control') assert.match(result.text, /diorama\?/);

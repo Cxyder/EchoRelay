@@ -1,3 +1,5 @@
+import { formatMinutes } from './interval.mjs';
+
 // Device-native APL. Nothing on a timer calls the server.
 const paper = '#F2F4F1';
 const ink = '#0F191D';
@@ -45,12 +47,6 @@ function track(target, highlight) {
     backgroundColor: "$" + "{elapsedTime >= " + Math.floor((i + 1) * target / 24) +
       " ? '" + highlight + "' : '" + stroke + "'}",
   })), { height: '5vh' });
-}
-
-function formatMinutes(total) {
-  const minutes = total % 60;
-  const hours = Math.floor(total / 60);
-  return [hours && hours + ' h', minutes && minutes + ' min'].filter(Boolean).join(' ');
 }
 
 function running(trial, highlight) {

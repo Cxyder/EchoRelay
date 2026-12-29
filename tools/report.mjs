@@ -1,5 +1,6 @@
 import { openJournal } from '../src/model/journal.mjs';
 import { summarize } from '../src/model/evidence.mjs';
+import { formatMinutes } from '../src/view/interval.mjs';
 import { existsSync } from 'node:fs';
 
 const usage = 'report [--json] [id] | report note <id> visible|gone|unknown bare|named|interrupted|unknown 1234|none|unknown';
@@ -23,7 +24,7 @@ try {
   if (json) console.log(JSON.stringify(rows, null, 2));
   else if (!rows.length) console.log('Nessuna prova ricevuta negli ultimi 7 giorni.');
   else for (const r of rows) {
-    console.log('\n' + r.id + '   ' + r.startUtc + '   ' + r.mode + '   ' + r.targetMinutes + ' min   ' + r.prompt);
+    console.log('\n' + r.id + '   ' + r.startUtc + '   ' + r.mode + '   ' + formatMinutes(r.targetMinutes) + '   ' + r.prompt);
     for (const e of r.events) {
       console.log('  +' + e.elapsedSeconds + 's   ' + e.kind +
         '   session=' + (e.same ? 'same' : 'other') + '   document=' + e.document +

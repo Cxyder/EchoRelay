@@ -9,7 +9,10 @@ const routes = new Map([
 
 export function controller({ journal, vocabulary, mode, minutes, word, now = Date.now }) {
   if (!['passive', 'held'].includes(mode)) throw Error('TRIAL_MODE must be passive or held');
-  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 720) throw Error('TRIAL_MINUTES must be 1–720');
+  // A 15-second control fits inside the documented follow-up window.
+  if (minutes !== 15 / 60 && (!Number.isInteger(minutes) || minutes < 1 || minutes > 720)) {
+    throw Error('TRIAL_MINUTES must be 0.25 or 1–720 whole minutes');
+  }
 
   const target = vocabulary.word(word);
   return envelope => {

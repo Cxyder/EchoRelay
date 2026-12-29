@@ -48,6 +48,8 @@ jobs:
           docker compose --profile quick config --quiet
           sh -n relay.sh
           sh relay.sh demo
+          sh relay.sh start passive 15s -
+          docker compose exec -T relay node -e "require('node:assert').equal(process.env.TRIAL_MINUTES,'0.25')"
           sh relay.sh start passive 1
           sh relay.sh report --json | grep -Fx '[]'
           sh relay.sh model > "$RUNNER_TEMP/model.json"

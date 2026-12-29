@@ -32,7 +32,7 @@ body:
   - type: input
     id: interval
     attributes:
-      label: Target and actual wait in minutes
+      label: Target and actual wait with units (seconds or minutes)
     validations:
       required: true
   - type: dropdown

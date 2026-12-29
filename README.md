@@ -18,7 +18,7 @@ EchoRelay is a self-hosted experiment for Echo Show. It pairs your observation o
 - **Voice routing.** Ask the displayed question without naming the skill. Compare the session, document token when available, time of the first command and the four digits spoken by EchoRelay.
 - **Recognition.** Compare a free phrase with a custom vocabulary. The panel shows the slot supplied by Alexa separately from any dictionary match. A recognized alias can help with recurring splits such as *dio ramo* for *diorama*.
 
-Alexa can dismiss the panel, answer the question itself or close the session. A screen that remains visible proves only what you see at that moment. The experiment records each signal independently. It never keeps the microphone open.
+Amazon [documents up to 30 additional seconds](https://developer.amazon.com/en-US/docs/alexa/custom-skills/manage-skill-session-and-session-attributes.html) for a follow-up with the microphone closed on screen devices. Start with a **15-second control**. Longer intervals test what happens outside that window. Alexa can dismiss the panel, answer the question itself or close the session. A screen that remains visible proves only what you see at that moment. The experiment records each signal independently. It never keeps the microphone open.
 
 ## Try it without an Amazon account
 
@@ -39,16 +39,16 @@ The demo uses an in-memory database, synthetic Alexa envelopes and a virtual eig
 3. Choose one server command below. On first run the launcher asks for the Skill ID and writes it to a private `.env` file on your host.
 4. Save the full HTTPS URL ending in `/alexa` under **Endpoint**. Select the matching certificate option. Enable **Development** testing and check the skill on the device. Match the device locale to `it-IT`.
 5. Say **“Alexa, apri pannello vocale”**. Note the eight-character trial ID. Start a separate stopwatch after the response. Leave the device alone.
-6. Before speaking, look at the screen. Ask **“Alexa, qual è il codice del pannello?”**. Write down what you heard. Read the report before launching again.
+6. When the target time has elapsed on your stopwatch, look at the screen. Ask **“Alexa, qual è il codice del pannello?”**. Write down what you heard. Read the report before launching again.
 
 | Command | Effect |
 | --- | --- |
-| `sh relay.sh quick passive 1` | One-minute trial via a temporary public [Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). The launcher prints the endpoint. |
-| `sh relay.sh start passive 1` | Bind to `127.0.0.1:8080` on the host. Configure an existing public HTTPS reverse proxy for `POST /alexa` on port 443. |
+| `sh relay.sh quick passive 15s -` | 15-second control via a temporary public [Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). The launcher prints the endpoint. |
+| `sh relay.sh start passive 15s -` | Bind to `127.0.0.1:8080` on the host. Configure an existing public HTTPS reverse proxy for `POST /alexa` on port 443. |
 | `sh relay.sh report` | Inspect recent trials from the host. |
 | `sh relay.sh stop` | Stop services, including the optional tunnel, and keep the data volume. |
 
-Use a fresh launch for every interval. After the one-minute control, try 30 minutes and then 480. For the natural question, use the commands below in **separate trials**. Say **“Alexa, cosa significa diorama?”** only at the end of each wait. The reply is a diagnostic code and a recognition result.
+Try `sh relay.sh quick passive 15s diorama` and ask **“Alexa, cosa significa diorama?”** after 15 seconds. Listen for a diagnostic code and a recognition result. Repeat with `1` and `30` in place of `15s` for one minute and half an hour. Use a fresh launch each time. For the eight-hour comparison, ask the same question at the end of each wait.
 
 ```sh
 sh relay.sh quick passive 480 diorama
@@ -82,6 +82,6 @@ The SQLite volume stores trial identifiers, pseudonymous correlation keys, timin
 - `src/model/` owns vocabulary, trial storage and evidence rules. `src/controller.mjs` routes requests. `src/view/` generates APL and speech. `src/http.mjs` checks identity, freshness and the Amazon signature before dispatch.
 - With Node.js 24, run `npm ci --ignore-scripts`, `npm test` and `npm run demo`. Run `npm run model` after changing the example vocabulary. Use a [private vocabulary](docs/WORDS.it.md) for your own words.
 - `npm run preview` uses Playwright, Chrome and Amazon's [APL Web Viewhost](https://github.com/alexa/apl-viewhost-web). Set `CHROME_PATH` if necessary. Only the test runner fetches the pinned reference bundle. Screenshots use a fallback font and live under `artifacts/`.
-- GitHub Actions checks the model, runs the test suite, starts the container on Linux and renders seven states at three viewport sizes. It never contacts a personal Echo or opens a tunnel.
+- GitHub Actions checks the model, runs the test suite, starts the container on Linux and renders eight states at three viewport sizes. It never contacts a personal Echo or opens a tunnel.
 
 This prototype does not connect to ChatGPT Dot or Muse, change firmware or replace Alexa. Its purpose is to establish what the stock device can actually do before adding an agent.

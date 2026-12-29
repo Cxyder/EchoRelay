@@ -25,7 +25,8 @@ export function summarize(trial) {
   }
   return {
     id: trial.id, startUtc: new Date(trial.started).toISOString(),
-    mode: trial.mode, targetMinutes: trial.minutes, aplRequested: Boolean(trial.display),
+    mode: trial.mode, targetMinutes: trial.minutes, targetSeconds: trial.minutes * 60,
+    aplRequested: Boolean(trial.display),
     prompt: trial.prompt, wordComparison: first?.comparison ?? null, wordResolution: first?.resolution ?? null,
     firstRequest: first?.kind ?? null, delaySeconds: first ? Math.floor(delay / 1000) : null,
     sameSession: first ? Boolean(first.same) : null, document: first?.document ?? 'unknown',

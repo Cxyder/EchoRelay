@@ -10,7 +10,7 @@ export function openJournal(filename) {
   db.exec('CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
   db.exec('CREATE TABLE IF NOT EXISTS trials (' +
     'id TEXT PRIMARY KEY, subject TEXT NOT NULL, session TEXT NOT NULL, started INTEGER NOT NULL, ' +
-    'code TEXT NOT NULL, mode TEXT NOT NULL, minutes INTEGER NOT NULL, display INTEGER NOT NULL, target TEXT NOT NULL)');
+    'code TEXT NOT NULL, mode TEXT NOT NULL, minutes REAL NOT NULL, display INTEGER NOT NULL, target TEXT NOT NULL)');
   db.exec('CREATE INDEX IF NOT EXISTS lookup ON trials(subject, started DESC)');
   db.exec('CREATE TABLE IF NOT EXISTS events (' +
     'seq INTEGER PRIMARY KEY, trial TEXT NOT NULL REFERENCES trials(id) ON DELETE CASCADE, ' +

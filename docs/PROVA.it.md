@@ -7,6 +7,8 @@ Il primo traguardo è verificare se, dopo otto ore senza interazioni, puoi dire 
 > **Stato del prototipo**  
 > I test automatici usano richieste sintetiche e un orologio virtuale. L'importazione nella console Alexa, il collegamento HTTPS reale e la durata sul dispositivo richiedono una prova fisica. È possibile che Alexa torni alla Home o risponda direttamente.
 
+[Amazon indica fino a 30 secondi aggiuntivi](https://developer.amazon.com/en-US/docs/alexa/custom-skills/manage-skill-session-and-session-attributes.html) per una domanda con il microfono chiuso sui dispositivi con schermo. Un primo controllo a **15 secondi** serve a vedere se la frase funziona dentro quella finestra. Se fallisce, controlla il collegamento e la frase prima di aspettare otto ore.
+
 ## 1. Scegli come provarlo
 
 | Percorso | Serve | Risultato |
@@ -46,7 +48,7 @@ Se il modello non viene accettato, fermati e annota il messaggio esatto. La veri
 ### Opzione rapida per il collaudo
 
 ```sh
-sh relay.sh quick passive 1
+sh relay.sh quick passive 15s -
 ```
 
 Al primo avvio, incolla soltanto lo Skill ID quando richiesto. Lo script crea `.env` senza sovrascrivere file esistenti. Se hai già copiato `.env.example`, compila tu `ALEXA_SKILL_ID` nel file `.env`. Non servono password o chiavi Amazon.
@@ -56,7 +58,7 @@ Il comando avvia il container e apre **un tunnel pubblico temporaneo**. Copia l'
 ### Opzione con proxy proprio
 
 ```sh
-sh relay.sh start passive 1
+sh relay.sh start passive 15s -
 ```
 
 Il server ascolta sulla porta `8080` del solo loopback dell'host. Inoltra esclusivamente `POST /alexa` dal tuo proxy HTTPS pubblico, porta `443`, con certificato attendibile e nome corrispondente. Preserva corpo e intestazioni originali, comprese `Signature-256` e `SignatureCertChainUrl`. Mantieni privato il resto del NAS. Il server deve poter raggiungere via HTTPS i certificati Amazon. [Requisiti Amazon per il servizio web](https://developer.amazon.com/en-US/docs/alexa/custom-skills/host-a-custom-skill-as-a-web-service.html).
@@ -66,8 +68,8 @@ Il server ascolta sulla porta `8080` del solo loopback dell'host. Inoltra esclus
 1. In **Build → Endpoint** seleziona **HTTPS** e incolla l'URL completo nella regione predefinita. Con Quick Tunnel scegli il tipo di certificato wildcard corrispondente a `*.trycloudflare.com`. Con un dominio tuo scegli il tipo che corrisponde al certificato del proxy.
 2. Salva. In **Test** abilita **Development**. Nell'app Alexa verifica che la tua skill di sviluppo sia abilitata. Lingua dell'Echo e modello devono coincidere. [Istruzioni Amazon](https://developer.amazon.com/en-US/docs/alexa/test/test-your-skill-overview.html).
 3. Pronuncia **«Alexa, apri pannello vocale»**. Sul display devi vedere EchoRelay, un identificativo di otto caratteri, il tempo trascorso e l'obiettivo.
-4. Dopo pochi secondi chiedi **«Alexa, qual è il codice del pannello?»**. Il test iniziale serve solo a verificare il collegamento. Un risultato `early` è previsto.
-5. Controlla `sh relay.sh report`. Cerca `launch` e `probe` con la stessa sessione. Se usi anche il simulatore, identifica la prova fisica tramite il codice di otto caratteri sullo schermo.
+4. Alla fine della risposta avvia un cronometro. Dopo 15 secondi osserva lo schermo e chiedi **«Alexa, qual è il codice del pannello?»**. Annota le quattro cifre pronunciate o l'assenza del codice.
+5. Controlla `sh relay.sh report`. Cerca `launch` e `probe` con la stessa sessione. Aggiungi la nota come descritto al punto 6. Se usi anche il simulatore, identifica la prova fisica tramite il codice di otto caratteri sullo schermo.
 
 ## 5. Esegui prove indipendenti
 
@@ -75,17 +77,21 @@ Ogni riga richiede **un nuovo lancio**. Prima di iniziare verifica lingua, firmw
 
 | Avvio sul server | Obiettivo | Frase da dire dopo l'attesa |
 | --- | --- | --- |
-| `sh relay.sh quick passive 1` | 1 min, verifica di base | Alexa, qual è il codice del pannello? |
+| `sh relay.sh quick passive 15s -` | 15 s, controllo del collegamento | Alexa, qual è il codice del pannello? |
+| `sh relay.sh quick passive 15s diorama` | 15 s, controllo della domanda | Alexa, cosa significa diorama? |
+| `sh relay.sh quick passive 1 -` | 1 min, verifica di base | Alexa, qual è il codice del pannello? |
 | `sh relay.sh quick passive 1 diorama` | 1 min, domanda naturale | Alexa, cosa significa diorama? |
 | `sh relay.sh quick passive 30 diorama` | 30 min, prova intermedia | Alexa, cosa significa diorama? |
 | `sh relay.sh quick passive 480 diorama` | 8 ore, modalità A | Alexa, cosa significa diorama? |
 | `sh relay.sh quick held 480 diorama` | 8 ore, modalità B | Alexa, cosa significa diorama? |
 
-Sostituisci `quick` con `start` se gestisci il proxy. Per ripetere una prova con il codice al posto della parola, indica `-` come ultimo argomento. I parametri da riga di comando valgono per quell'avvio. Le impostazioni lasciate vuote provengono da `.env` e dal file Compose.
+Il valore `15s` indica il controllo breve. I numeri interi da 1 a 720 indicano minuti. Sostituisci `quick` con `start` se gestisci il proxy. Per ripetere una prova con il codice al posto della parola, indica `-` come ultimo argomento. I parametri da riga di comando valgono per quell'avvio. Le impostazioni lasciate vuote provengono da `.env` e dal file Compose.
 
 - **A · Passiva.** La skill suggerisce ad Alexa la durata della prova con 15 minuti di margine tramite `idleTimeout`.
 - **B · Estesa.** Stessa durata, con un solo comando APL `screenLock` limitato alla finestra di prova. Amazon può interromperlo. Questo meccanismo riguarda il timer dello schermo.
 - Entrambe le modalità mostrano il tempo trascorso sul dispositivo, senza ping periodici, audio silenzioso, rilanci automatici o richieste di ascolto continuo.
+
+Se la domanda sul codice passa a 15 secondi e quella su «diorama» fallisce già a 15 secondi, indaga prima il riconoscimento e la scelta della skill. Se entrambe passano a 15 secondi e falliscono a un minuto, ripeti A e B a un minuto prima di programmare prove più lunghe.
 
 Dopo aver scelto la riga, attendi che il server sia pronto, controlla l'URL e apri il pannello a voce. Annota l'ID. Fai partire il cronometro esterno alla fine della risposta. Non toccare lo schermo, non interrogare Alexa e non riavviare il server durante l'attesa. Per controllare più intervalli usa prove separate.
 

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 usage() {
   cat <<'HELP'
 sh relay.sh demo
-sh relay.sh start|quick [passive|held] [1..720] [vocabulary_id|-]
+sh relay.sh start|quick [passive|held] [15s|1..720] [vocabulary_id|-]
 sh relay.sh report [--json] [trial_id]
 sh relay.sh note trial_id visible|gone|unknown bare|named|interrupted|unknown 1234|none|unknown
 sh relay.sh model
@@ -13,6 +13,7 @@ sh relay.sh stop
 
 start     listens only on 127.0.0.1:8080
 quick     also opens a temporary public Cloudflare tunnel
+15s       short control, otherwise use whole minutes
 -         selects the code prompt instead of a word
 HELP
 }
@@ -48,9 +49,13 @@ if [ "$#" -ge 1 ]; then
   case "$1" in passive|held) export TRIAL_MODE="$1" ;; *) fail 'Usa passive oppure held.' ;; esac
 fi
 if [ "$#" -ge 2 ]; then
-  case "$2" in ''|*[!0-9]*) fail 'Durata non valida.' ;; esac
-  [ "$2" -ge 1 ] && [ "$2" -le 720 ] || fail 'Durata da 1 a 720 minuti.'
-  export TRIAL_MINUTES="$2"
+  case "$2" in
+    15s) export TRIAL_MINUTES=0.25 ;;
+    ''|*[!0-9]*) fail 'Usa 15s oppure un numero intero di minuti.' ;;
+    *)
+      [ "$2" -ge 1 ] && [ "$2" -le 720 ] || fail 'Durata da 1 a 720 minuti.'
+      export TRIAL_MINUTES="$2" ;;
+  esac
 fi
 if [ "$#" -ge 3 ]; then
   case "$3" in
