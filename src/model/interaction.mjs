@@ -1,0 +1,38 @@
+export function interactionModel(vocabulary) {
+  const builtins = ['Help', 'Stop', 'Cancel', 'NavigateHome', 'Fallback'];
+  return {
+    interactionModel: {
+      languageModel: {
+        invocationName: 'pannello vocale',
+        intents: [
+          {
+            name: 'ProbeIntent',
+            slots: [],
+            samples: [
+              'qual è il codice del pannello',
+              'dimmi il codice del pannello',
+              'codice del pannello',
+              'codice di verifica',
+              'leggi il codice di prova',
+              'quale codice vedi',
+              'che codice appare sul pannello',
+              'dammi il codice della prova',
+            ],
+          },
+          {
+            name: 'WordIntent',
+            slots: [{ name: 'termine', type: 'PROBE_WORD' }],
+            samples: ['prova parola {termine}', 'verifica parola {termine}', 'prova la parola {termine}', 'verifica il termine {termine}'],
+          },
+          {
+            name: 'QuestionIntent',
+            slots: [{ name: 'frase', type: 'AMAZON.SearchQuery' }],
+            samples: ['prova libera {frase}', 'la mia domanda è {frase}', 'trascrivi la frase {frase}'],
+          },
+          ...builtins.map(key => ({ name: 'AMAZON.' + key + 'Intent', samples: [] })),
+        ],
+        types: [{ name: 'PROBE_WORD', values: vocabulary.toSlotValues() }],
+      },
+    },
+  };
+}

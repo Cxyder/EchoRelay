@@ -1,0 +1,24 @@
+[
+  {
+    "id": "diorama",
+    "name": "diorama",
+    "aliases": [
+      "dio ramo"
+    ]
+  },
+  {
+    "id": "panorama",
+    "name": "panorama",
+    "aliases": []
+  },
+  {
+    "id": "telegramma",
+    "name": "telegramma",
+    "aliases": []
+  },
+  {
+    "id": "ologramma",
+    "name": "ologramma",
+    "aliases": []
+  }
+]

@@ -1,0 +1,11 @@
+*
+!package*.json
+!vocabulary.json
+!src/
+!src/**
+!tools/
+!tools/report.mjs
+!tools/demo.mjs
+!tools/model.mjs
+!skill/
+!skill/it-IT.json
