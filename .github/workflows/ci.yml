@@ -20,6 +20,7 @@ jobs:
       - run: node tools/model.mjs --check
       - run: npm run preview
       - run: node tools/check-app.mjs
+      - run: node tools/check-widgets.mjs
       - run: node tools/check-mic.mjs
       - run: xvfb-run -a node tools/check-install.mjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
