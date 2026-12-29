@@ -1,0 +1,24 @@
+{
+  "name": "EchoRelay",
+  "short_name": "EchoRelay",
+  "description": "Orologio, timer visivo e prova dello schermo su un dispositivo touch.",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0d2024",
+  "background_color": "#0d2024",
+  "icons": [
+    {
+      "src": "./images/app.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./images/app-large.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

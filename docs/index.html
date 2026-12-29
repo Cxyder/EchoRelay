@@ -2,73 +2,122 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2024">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#0e191d">
-  <title>EchoRelay · Test microfono per Silk</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./mic.css?v=2">
-  <script defer src="./mic.js?v=2.1"></script>
+  <meta name="description" content="Il tuo pannello touch con orologio, timer visivo e prova di otto ore. Funziona nel browser, senza un server personale.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>EchoRelay · Pannello locale</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./images/app.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app/main.js"></script>
 </head>
 <body>
-  <div class="page">
+  <main id="panel">
     <header>
-      <div class="brand">
-        <svg viewBox="0 0 42 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true">
+      <h1>
+        <svg viewBox="0 0 42 40" class="mark" aria-hidden="true">
           <path d="M4 15v10M12.5 9v22M21 3v34M29.5 12v16M38 17v6"/>
-        </svg>
-        EchoRelay
-      </div>
-      <span class="label">Test microfono · v2</span>
-    </header>
-    <main>
-      <section>
-        <div role="status" aria-atomic="true">
-          <p id="status" class="code">Pronto</p>
-          <h1 id="title">Silk può sentirti?</h1>
-          <p id="detail">Avvia il test, consenti l’accesso al microfono e parla per 4 secondi.</p>
-        </div>
-        <button id="toggle" type="button" disabled>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path id="play" d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20Z"/>
-            <rect id="stop" x="4" y="4" width="16" height="16" rx="2"/>
+        </svg>EchoRelay
+      </h1>
+      <div class="row">
+        <button id="full" class="circle" aria-label="Schermo intero">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+            <path class="collapse" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
           </svg>
-          <span id="action">Avvia il test</span>
         </button>
-        <noscript>Per avviare il test serve JavaScript.</noscript>
-      </section>
-      <aside id="diagnosis" hidden aria-label="Diagnosi del browser" aria-live="polite">
-        <h2 id="err-name"></h2>
-        <p id="err-text"></p>
-        <dl>
-          <div><dt>Permesso prima</dt><dd id="perm-before"></dd></div>
-          <div><dt>Permesso dopo</dt><dd id="perm-after"></dd></div>
-          <div><dt>Regola pagina</dt><dd id="policy"></dd></div>
-          <div><dt>Traccia audio</dt><dd id="track"></dd></div>
-        </dl>
-      </aside>
-      <figure aria-hidden="true">
-        <svg class="dial" viewBox="0 0 320 320" fill="none">
-          <circle cx="160" cy="160" r="151" stroke="#385458" stroke-width="8" pathLength="120" stroke-dasharray=".22 1.78"/>
-          <circle cx="160" cy="160" r="133" stroke="#243e40" stroke-width="5"/>
-          <circle id="progress" cx="160" cy="160" r="133" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="835.66" transform="rotate(-90 160 160)"/>
-          <circle id="pulse" cx="160" cy="160" r="106" fill="currentColor" opacity=".06"/>
-          <g id="symbol" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-            <rect x="144" y="92" width="32" height="58" rx="16"/>
-            <path d="M127 133a33 33 0 0 0 66 0 M160 167v18 M145 185h30"/>
-          </g>
-          <g id="wave" stroke="currentColor" stroke-width="6" stroke-linecap="round"></g>
-          <text id="clock" x="160" y="228" fill="currentColor" text-anchor="middle" font-size="25" font-weight="600">4 s</text>
-        </svg>
-      </figure>
-    </main>
+        <button id="settings" class="circle" title="Impostazioni" aria-label="Impostazioni">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div class="face">
+      <time id="clock">--:--</time>
+      <p id="date">Pannello locale</p>
+    </div>
     <footer>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/>
-      </svg>
-      <span>L’audio resta sul dispositivo. La pagina non lo salva e non lo invia.</span>
+      <div id="welcome">
+        <button class="primary" id="start" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5a1 1 0 0 0-1.6.8v12.4A1 1 0 0 0 8 19L18 12.8a1 1 0 0 0 0-1.6Z" fill="currentColor"/></svg>
+          Avvia in locale
+        </button>
+        <button id="offer" hidden>Installa app</button>
+        <p id="intro">Il browser proverà a salvare una copia per l’uso offline.</p>
+        <noscript>Per avviare EchoRelay, attiva JavaScript.</noscript>
+      </div>
+      <div id="tools" hidden>
+        <div class="row">
+          <button id="timer" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8V9"/></svg>
+            <span id="timer-label">Timer</span>
+          </button>
+          <button id="trial">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8m-4-3v3"/></svg>
+            <span id="trial-label">Prova 8 ore</span>
+          </button>
+        </div>
+        <button id="storage" class="quiet" aria-label="Dettagli della copia locale">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6c0-4 18-4 18 0s-18 4-18 0Zm0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>
+          <span id="storage-label" role="status">Verifica in corso…</span>
+        </button>
+      </div>
     </footer>
+  </main>
+
+  <div id="overlay" hidden>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
+      <header>
+        <h2 id="heading"></h2>
+        <button class="circle" id="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div id="options" hidden>
+        <div class="slot">
+          <h3>App web</h3>
+          <p id="install-info" role="status"></p>
+          <button id="install" class="primary" hidden>Installa app</button>
+          <a class="link" href="./widget/">Aggiungi il widget Alexa <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="slot">
+          <h3>Schermo acceso</h3>
+          <p id="awake-info" role="status"></p>
+          <button id="wake" hidden>Tieni acceso</button>
+        </div>
+        <div class="slot">
+          <h3>Copia locale</h3>
+          <p id="cache-info" role="status"></p>
+          <p id="state-info"></p>
+          <button id="retry" hidden>Riprova il salvataggio</button>
+          <button id="remove" class="danger" hidden>Rimuovi dati locali</button>
+        </div>
+        <p>EchoRelay usa il browser. Alexa continua a gestire la voce e i tasti fisici. Questa pagina non richiede il microfono.</p>
+      </div>
+      <div id="minutes" hidden>
+        <p id="timer-info">Scegli una durata. Il conto alla rovescia è visivo, senza suoneria.</p>
+        <div id="presets">
+          <button data-minutes="5">5 min</button><button data-minutes="15">15 min</button>
+          <button data-minutes="25">25 min</button><button data-minutes="60">1 ora</button>
+        </div>
+      </div>
+      <div id="report" hidden>
+        <output id="elapsed" aria-live="off">00:00:00</output>
+        <p id="verdict" role="status"></p>
+        <p id="details"></p>
+        <button id="start-trial" class="primary">Avvia la prova</button>
+        <p>Il browser segnala quando la pagina viene nascosta o smette di aggiornarsi per oltre 30 secondi. Controlla di persona che sia ancora visibile. La prova non misura la voce.</p>
+      </div>
+      <div id="confirm" hidden>
+        <p>Rimuovi da questo browser il timer, la prova e i file offline di EchoRelay? Un’eventuale icona dell’app va rimossa dal menu del dispositivo.</p>
+        <button id="keep" class="primary">Annulla</button>
+        <button id="erase" class="danger">Rimuovi dati</button>
+        <p id="reset-info" role="status"></p>
+      </div>
+    </section>
   </div>
+  <div id="toast" role="status" hidden></div>
 </body>
 </html>

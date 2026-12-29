@@ -1,0 +1,162 @@
+import { localData, observe, start } from './state.js';
+import { closeSheet, el, notice, openSheet, paint, say, showStorage } from './view.js';
+import { fullscreen, installation, screenLock } from './device.js';
+import { dataKey, forgetOffline, offline } from './offline.js';
+
+const record = localData(dataKey);
+const empty = () => ({ deadline: 0, trial: null });
+let state = record.read();
+let active = Boolean(state);
+let saved = active;
+let mode = 'absent';
+let revision = 0;
+let lastSaved = 0;
+if (!state) state = empty();
+
+function save() {
+  if (!active) return;
+  saved = record.save(state);
+  lastSaved = Date.now();
+  showStorage(active, saved, mode);
+}
+
+async function refresh(copy = false) {
+  const request = ++revision;
+  if (copy) {
+    mode = 'loading';
+    showStorage(active, saved, mode);
+  }
+  const result = await offline(copy);
+  if (request !== revision) return;
+  mode = result;
+  showStorage(active, saved, mode);
+}
+
+function launch() {
+  if (active) return;
+  active = true;
+  save();
+  refresh(true);
+  el('timer').focus({preventScroll:true});
+}
+
+const install = installation((status, offer) => {
+  say('install-info', status);
+  el('install').hidden = !offer;
+  el('offer').hidden = !offer;
+});
+const wake = screenLock(({ capable, wanted, pending, text }) => {
+  el('wake').hidden = !capable;
+  el('wake').disabled = pending;
+  el('wake').setAttribute('aria-pressed', String(wanted));
+  say('wake', wanted ? 'Lascia spegnere lo schermo' : 'Tieni acceso');
+  if (text) say('awake-info', text);
+});
+
+fullscreen(el('full'), notice);
+el('start').onclick = launch;
+el('start').disabled = false;
+el('settings').onclick = el('storage').onclick = () => {
+  openSheet('options');
+  if (mode !== 'loading') refresh();
+};
+el('install').onclick = el('offer').onclick = () => {
+  if (!active) launch();
+  openSheet('options');
+  install();
+};
+el('retry').onclick = () => refresh(true);
+el('wake').onclick = wake.toggle;
+el('remove').onclick = () => {
+  say('reset-info', '');
+  openSheet('confirm');
+};
+el('keep').onclick = () => openSheet('options');
+
+function reset() {
+  revision++;
+  active = false;
+  saved = false;
+  state = empty();
+  mode = 'absent';
+  wake.release();
+  showStorage(active, saved, mode);
+  paint(state, Date.now());
+}
+
+el('erase').onclick = async () => {
+  el('erase').disabled = true;
+  const cleared = record.remove();
+  const removed = await forgetOffline();
+  el('erase').disabled = false;
+  if (!removed || (!cleared && saved)) {
+    say('reset-info', 'Rimozione incompleta. Chiudi le altre schede del pannello e riprova.');
+    return;
+  }
+  reset();
+  closeSheet();
+  notice('Dati locali di EchoRelay rimossi.');
+};
+
+function updateTimer(deadline) {
+  state.deadline = deadline;
+  save();
+  paint(state, Date.now());
+}
+
+el('timer').onclick = () => {
+  if (state.deadline) updateTimer(0);
+  else openSheet('minutes');
+};
+for (const button of document.querySelectorAll('[data-minutes]')) {
+  button.onclick = () => {
+    updateTimer(Date.now() + Number(button.dataset.minutes) * 60000);
+    closeSheet();
+  };
+}
+
+function tick(reason = '') {
+  const now = Date.now();
+  if (state.trial && !state.trial.reason) {
+    state.trial = observe(state.trial, now, reason);
+    if (state.trial.reason || now - lastSaved >= 60000) save();
+  }
+  paint(state, now);
+}
+
+el('trial').onclick = () => {
+  openSheet('report');
+  tick();
+};
+el('start-trial').onclick = () => {
+  if (state.trial && !state.trial.reason) {
+    tick('stop');
+  } else {
+    state.trial = start(Date.now());
+    save();
+    tick();
+    closeSheet();
+  }
+};
+
+document.addEventListener('visibilitychange', () => {
+  tick(document.hidden ? 'hidden' : '');
+  if (!document.hidden && active && mode !== 'loading') refresh();
+});
+window.addEventListener('pagehide', () => tick('hidden'));
+window.addEventListener('pageshow', event => { if (event.persisted) tick('hidden'); });
+window.addEventListener('storage', event => {
+  if (event.key !== dataKey && event.key !== null) return;
+  if (!event.newValue) {
+    reset();
+    closeSheet();
+  } else if (active && state.trial && !state.trial.reason) {
+    state.trial = observe(state.trial, Date.now(), 'reload');
+    tick();
+  }
+});
+
+showStorage(active, saved, mode);
+paint(state, Date.now());
+if (active) refresh();
+setInterval(() => tick(), 1000);

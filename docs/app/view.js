@@ -1,0 +1,114 @@
+import { duration } from './state.js';
+
+export const el = id => document.getElementById(id);
+export function say(id, text) {
+  if (el(id).textContent !== text) el(id).textContent = text;
+}
+
+const titles = {
+  options: 'Impostazioni', minutes: 'Timer visivo', report: 'Prova di 8 ore', confirm: 'Rimuovere i dati?',
+};
+let previous;
+export function openSheet(name) {
+  if (el('overlay').hidden) previous = document.activeElement;
+  for (const id of Object.keys(titles)) el(id).hidden = id !== name;
+  say('heading', titles[name]);
+  el('overlay').hidden = false;
+  document.body.classList.add('modal');
+  el('sheet').scrollTop = 0;
+  el('sheet').focus();
+  el('panel').setAttribute('inert', '');
+  el('panel').setAttribute('aria-hidden', 'true');
+}
+
+export function closeSheet() {
+  el('overlay').hidden = true;
+  el('panel').removeAttribute('aria-hidden');
+  el('panel').removeAttribute('inert');
+  document.body.classList.remove('modal');
+  if (previous && previous.offsetWidth) previous.focus({preventScroll:true});
+  else el('settings').focus({preventScroll:true});
+}
+
+el('close').onclick = closeSheet;
+el('overlay').onclick = event => { if (event.target === el('overlay')) closeSheet(); };
+document.addEventListener('keydown', event => {
+  if (el('overlay').hidden) return;
+  if (event.key === 'Escape') closeSheet();
+  if (event.key !== 'Tab') return;
+  const items = Array.from(el('sheet').querySelectorAll('button:enabled, a[href]')).filter(node => node.offsetWidth);
+  const first = items[0], last = items[items.length - 1];
+  if (event.shiftKey && [first, el('sheet')].includes(document.activeElement)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+let toast;
+export function notice(text) {
+  clearTimeout(toast);
+  say('toast', text);
+  el('toast').hidden = false;
+  toast = setTimeout(() => { el('toast').hidden = true; }, 4000);
+}
+
+const labels = {
+  loading: ['Salvataggio…', 'Il browser sta scaricando i file del pannello.'],
+  ready: ['Copia offline pronta', 'File verificati nel browser. Riapri lo stesso indirizzo per usarli. Il sistema può eliminarli per liberare spazio.'],
+  unavailable: ['Solo online', 'Il browser non offre il salvataggio dei file offline. Per riaprire il pannello serve la rete.'],
+  partial: ['Copia da verificare', 'Il browser non ha confermato tutti i file. Riprova con una connessione attiva.'],
+  absent: ['Solo online', 'Avvia il pannello per provare a salvare i file nel browser.'],
+};
+export function showStorage(active, saved, mode) {
+  el('welcome').hidden = active;
+  el('tools').hidden = !active;
+  say('storage-label', labels[mode][0]);
+  say('cache-info', labels[mode][1]);
+  say('state-info', !active ? '' : saved
+    ? 'Timer e prova dello schermo sono salvati in questo browser.'
+    : 'Il browser non conserva timer e prova alla chiusura.');
+  el('remove').hidden = !active && mode !== 'ready';
+  el('remove').disabled = mode === 'loading';
+  el('retry').hidden = !active || !['partial', 'absent'].includes(mode);
+}
+
+const verdicts = {
+  hidden: 'Il browser ha nascosto la pagina.',
+  gap: 'Oltre 30 secondi senza aggiornamenti.',
+  clock: 'L’orologio è tornato indietro.',
+  reload: 'La pagina è stata riaperta.',
+  stop: 'Prova interrotta da te.',
+  complete: 'Otto ore senza interruzioni rilevate.',
+  '': 'Prova in corso.',
+};
+function showTrial(trial) {
+  const running = trial && !trial.reason;
+  const time = trial ? duration(trial.last - trial.start) : '00:00:00';
+  say('trial-label', running ? time : trial ? 'Esito prova' : 'Prova 8 ore');
+  if (el('report').hidden) return;
+  say('elapsed', time);
+  say('verdict', trial ? verdicts[trial.reason] : 'Quanto resta aperto il pannello?');
+  say('details', trial
+    ? 'Inizio alle ' + hour(trial.start) + '. Ultimo aggiornamento valido alle ' + hour(trial.last) + '.'
+    : 'Avvia la prova e lascia lo schermo fermo. Nelle impostazioni puoi chiedere al browser di tenerlo acceso.');
+  say('start-trial', running ? 'Interrompi prova' : trial ? 'Nuova prova' : 'Avvia la prova');
+}
+
+const date = new Intl.DateTimeFormat('it-IT', { weekday: 'long', month: 'long', day: 'numeric' });
+const hour = ms => new Date(ms).toTimeString().slice(0, 5);
+export function paint({ deadline, trial }, now) {
+  const timer = deadline ? duration(Math.max(0, deadline - now) + 999, false) : '';
+  const expired = deadline > 0 && deadline <= now;
+  const clock = timer || hour(now);
+  say('clock', clock);
+  if (!deadline) el('clock').dateTime = clock;
+  else el('clock').removeAttribute('datetime');
+  el('clock').classList.toggle('long', clock.length > 5);
+  el('clock').classList.toggle('done', expired);
+  say('date', deadline ? (expired ? 'Tempo scaduto' : 'Timer') + ' · ' + hour(now) : date.format(now));
+  say('timer-label', deadline ? 'Azzera' : 'Timer');
+  showTrial(trial);
+}

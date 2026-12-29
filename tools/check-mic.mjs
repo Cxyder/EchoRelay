@@ -7,7 +7,7 @@ import { chromium } from 'playwright-core';
 
 const site = process.argv[2] === '--published';
 const files = new Map([
-  ['/', ['index.html', 'text/html']], ['/mic.js', ['mic.js', 'text/javascript']], ['/mic.css', ['mic.css', 'text/css']],
+  ['/mic.html', ['mic.html', 'text/html']], ['/mic.js', ['mic.js', 'text/javascript']], ['/mic.css', ['mic.css', 'text/css']],
 ]);
 const server = createServer(async (req, res) => {
   const entry = files.get(req.url.split('?')[0]);
@@ -19,12 +19,13 @@ if (!site) {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
 }
-const url = site ? 'https://cxyder.github.io/EchoRelay/' : 'http://127.0.0.1:' + server.address().port + '/';
+const base = site ? 'https://cxyder.github.io/EchoRelay/' : 'http://127.0.0.1:' + server.address().port + '/';
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
   args: ['--use-fake-device-for-media-stream'],
 });
-const allowed = new Set([url, url + 'mic.js?v=2.1', url + 'mic.css?v=2']);
+const url = base + 'mic.html';
+const allowed = new Set([url, base + 'mic.js?v=2.1', base + 'mic.css?v=2']);
 const errors = [];
 await mkdir('artifacts', { recursive: true });
 

@@ -1,0 +1,149 @@
+:root {
+  color-scheme: dark;
+  --paper: #fffaef;
+  --mint: #9bedcc;
+  --ink: #0d2024;
+  --line: #ffffff29;
+  --touch: clamp(50px, 8.6vh, 76px);
+  --pad: clamp(24px, 5.2vw, 100px);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(16px, 2.2vh, 24px);
+}
+* { box-sizing: border-box; }
+[hidden], .collapse, .shrink .expand { display: none !important; }
+.shrink .collapse { display: block !important; }
+body, h1, h2, h3, p { margin: 0; }
+button, .link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .65em 1.26em;
+  min-height: var(--touch);
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 1em;
+  background: #102930e6;
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  line-height: 1.3;
+}
+button svg + span, .link span { margin-left: .55em; }
+#start svg { margin-right: .55em; width: 1.08em; height: 1.08em; }
+svg { flex: none; width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mark { color: var(--mint); width: 1.46em; height: 1.42em; stroke-width: 5; margin-right: .5em; }
+button:focus, a:focus { outline: solid 3px #ffd283; outline-offset: 3px; }
+button:focus:not(:focus-visible), a:focus:not(:focus-visible), #sheet:focus { outline: none; }
+button:disabled { opacity: .58; cursor: wait; }
+button:active, .link:active { transform: scale(.97); }
+.primary { color: #0b2725; background: var(--mint); border-color: transparent; }
+#panel {
+  background: var(--ink) url('./lagoon.svg') center center / cover no-repeat;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5.25vh var(--pad) 7vh;
+}
+header, h1, .row, #tools { display: flex; align-items: center; }
+header, #tools { justify-content: space-between; }
+h1 { font-size: clamp(1.25rem, 3.75vh, 2.25rem); letter-spacing: -.045em; font-weight: 620; }
+.row > * + * { margin-left: .7rem; }
+.circle { border-radius: 50%; width: var(--touch); height: var(--touch); padding: 0; background: #081e2982; }
+.face { margin: 1.8rem 0 2.4rem; }
+#clock {
+  display: block;
+  width: fit-content;
+  margin-left: -.064em;
+  font-size: min(17vw, 27vh);
+  line-height: 1.06;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.065em;
+  font-weight: 400;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+#clock.long { font-size: min(11.5vw, 20vh); }
+#clock.done, #elapsed { color: #ffce99; }
+#date { margin: .46rem 0 0 .1em; font-size: clamp(1.4rem, 4.5vh, 2.7rem); font-weight: 430; line-height: 1.22; letter-spacing: -.03em; }
+#date:first-letter { text-transform: uppercase; }
+#welcome .primary { padding: .88em 1.55em .88em 1.26em; font-size: clamp(1.17rem, 3vh, 1.5rem); }
+#intro { max-width: 34em; font-size: 1rem; line-height: 1.5; margin: .8rem 0 0; color: #d3e2e0; }
+.quiet { background: transparent; border: 0; font-size: 1rem; color: #ebf2ed; padding: .55rem 0 .55rem .6rem; font-weight: 500; }
+.quiet svg { color: var(--mint); width: 1.2em; }
+#overlay { position: fixed; inset: 0; z-index: 1; background: #04121696; display: flex; justify-content: flex-end; }
+#sheet {
+  background: #0e2228;
+  width: min(100%, 29rem);
+  border-left: 1px solid var(--line);
+  padding: 0 clamp(20px, 3vw, 38px) 2rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: -2rem 0 5rem #08121538;
+}
+#sheet header { position: sticky; top: 0; background: #0e2228; padding: 1.3rem 0; z-index: 1; }
+h2 { font-size: 1.65rem; line-height: 1.2; letter-spacing: -.04em; }
+h3 { font-size: 1.17rem; margin-bottom: .28rem; font-weight: 650; }
+#sheet p { color: #c8d6d6; line-height: 1.5; }
+#sheet p + p { margin-top: .55rem; }
+#sheet .slot { padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); margin-bottom: 1.1rem; }
+#sheet button:not(.circle), .link { width: 100%; margin-top: .8rem; min-height: 3rem; padding: .74rem; font-size: 1rem; }
+.link { color: var(--mint); }
+#sheet button:not(.primary):not(.circle), .link { background-color: #1a353d; }
+.danger { color: #ffbead; }
+#presets { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: .8rem; }
+#elapsed { display: block; font-size: 3rem; font-variant-numeric: tabular-nums; margin: .25rem 0 .6rem; }
+#report #verdict { color: var(--paper); font-size: 1.14rem; font-weight: 600; }
+#start-trial, #erase { margin-bottom: 1rem; }
+#toast { position: fixed; z-index: 2; bottom: 1rem; left: 50%; width: max-content; max-width: 90%; transform: translateX(-50%); background: #10272e; border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; text-align: center; }
+@media (hover: hover) {
+  button:enabled:hover, .link:hover { filter: brightness(1.12); border-color: #ffffff6b; }
+}
+@media (max-aspect-ratio: 1/1) {
+  #panel {
+    background-position: 76% center;
+    background-image: linear-gradient(180deg, #020e1a50, #07141b00 40%, #04161d99 61%, #04161de0), url('./lagoon.svg');
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+  }
+  .face { margin-top: auto; margin-bottom: 2.4rem; }
+  #clock { font-size: 30vw; }
+  #clock.long { font-size: 20.5vw; }
+  #date { font-size: clamp(1.25rem, 5.3vw, 2.4rem); }
+  #tools { flex-direction: column; align-items: flex-start; }
+  .quiet { padding-left: 0; margin-top: .5rem; }
+}
+@media (max-width: 560px), (max-height: 430px) {
+  :root { --pad: 5vw; --touch: 46px; }
+  #tools .row button { padding: .8em; font-size: .99rem; }
+  .row > * + * { margin-left: .46rem; }
+  #welcome .primary { padding: .85em 1.25em; font-size: 1.1rem; }
+  #intro { font-size: .93rem; }
+  h1 { font-size: 1.17rem; }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  #panel { padding-block: 4vh 5vh; }
+  .face { margin: 1rem 0; }
+  #date { font-size: 1.22rem; }
+  #intro { margin-top: .45rem; }
+}
+@media (max-width: 660px) and (orientation: landscape) {
+  #tools .row button svg { display: none; }
+  #tools button span { margin: 0; }
+  #storage { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active, .link:active { transform: none; }
+}
+#offer { margin-left: .5rem; }
+body.modal { overflow: hidden; }
+@media (max-width: 470px) {
+  #welcome button { width: 100%; }
+  #offer { margin: .55rem 0 0; }
+}

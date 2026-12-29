@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0e191d">
+  <title>EchoRelay · Test microfono per Silk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./mic.css?v=2">
+  <script defer src="./mic.js?v=2.1"></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 15v10M12.5 9v22M21 3v34M29.5 12v16M38 17v6"/>
+        </svg>
+        EchoRelay
+      </div>
+      <span class="label">Test microfono · v2</span>
+    </header>
+    <main>
+      <section>
+        <div role="status" aria-atomic="true">
+          <p id="status" class="code">Pronto</p>
+          <h1 id="title">Silk può sentirti?</h1>
+          <p id="detail">Avvia il test, consenti l’accesso al microfono e parla per 4 secondi.</p>
+        </div>
+        <button id="toggle" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path id="play" d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20Z"/>
+            <rect id="stop" x="4" y="4" width="16" height="16" rx="2"/>
+          </svg>
+          <span id="action">Avvia il test</span>
+        </button>
+        <noscript>Per avviare il test serve JavaScript.</noscript>
+      </section>
+      <aside id="diagnosis" hidden aria-label="Diagnosi del browser" aria-live="polite">
+        <h2 id="err-name"></h2>
+        <p id="err-text"></p>
+        <dl>
+          <div><dt>Permesso prima</dt><dd id="perm-before"></dd></div>
+          <div><dt>Permesso dopo</dt><dd id="perm-after"></dd></div>
+          <div><dt>Regola pagina</dt><dd id="policy"></dd></div>
+          <div><dt>Traccia audio</dt><dd id="track"></dd></div>
+        </dl>
+      </aside>
+      <figure aria-hidden="true">
+        <svg class="dial" viewBox="0 0 320 320" fill="none">
+          <circle cx="160" cy="160" r="151" stroke="#385458" stroke-width="8" pathLength="120" stroke-dasharray=".22 1.78"/>
+          <circle cx="160" cy="160" r="133" stroke="#243e40" stroke-width="5"/>
+          <circle id="progress" cx="160" cy="160" r="133" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="835.66" transform="rotate(-90 160 160)"/>
+          <circle id="pulse" cx="160" cy="160" r="106" fill="currentColor" opacity=".06"/>
+          <g id="symbol" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="144" y="92" width="32" height="58" rx="16"/>
+            <path d="M127 133a33 33 0 0 0 66 0 M160 167v18 M145 185h30"/>
+          </g>
+          <g id="wave" stroke="currentColor" stroke-width="6" stroke-linecap="round"></g>
+          <text id="clock" x="160" y="228" fill="currentColor" text-anchor="middle" font-size="25" font-weight="600">4 s</text>
+        </svg>
+      </figure>
+    </main>
+    <footer>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/>
+      </svg>
+      <span>L’audio resta sul dispositivo. La pagina non lo salva e non lo invia.</span>
+    </footer>
+  </div>
+</body>
+</html>

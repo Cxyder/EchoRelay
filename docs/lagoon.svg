@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 800">
+  <title>Laguna al crepuscolo</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#11313f"/><stop offset=".37" stop-color="#376177"/>
+      <stop offset=".68" stop-color="#ac8d88"/><stop offset=".92" stop-color="#f8a970"/>
+      <stop offset="1" stop-color="#ffc38e"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffdf93"/><stop offset=".25" stop-color="#ffa367" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ff9072" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x2=".12" y2="1">
+      <stop stop-color="#c9947b"/><stop offset=".32" stop-color="#577784"/>
+      <stop offset=".7" stop-color="#224153"/><stop offset="1" stop-color="#102938"/>
+    </linearGradient>
+    <linearGradient id="hill">
+      <stop stop-color="#1b3444"/><stop offset=".5" stop-color="#496579"/>
+      <stop offset=".73" stop-color="#a57772"/><stop offset="1" stop-color="#495566"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#071921" stop-opacity=".96"/><stop offset=".31" stop-color="#0a1e2b" stop-opacity=".76"/>
+      <stop offset=".62" stop-color="#122333" stop-opacity=".09"/><stop offset=".78" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#001820" stop-opacity=".23"/><stop offset=".38" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#031822" stop-opacity="0"/><stop offset="1" stop-color="#05171b" stop-opacity=".86"/>
+    </linearGradient>
+    <path id="pine" d="M0 0v-44l2 11-1 1 4 6-2-1 3 6-3-1 5 8-4-1 6 8-8-2 1 9zM0-44l-2 10 1-1-3 7 2-1-3 6 2-1-5 8 4-1-6 10 8-2v9H0Z"/>
+    <g id="grove">
+      <use xlink:href="#pine"/><use xlink:href="#pine" transform="translate(9 -1) scale(.6 .74)"/>
+      <use xlink:href="#pine" transform="translate(18 -2) scale(.9 1.26)"/>
+      <use xlink:href="#pine" transform="translate(27 0) scale(.65)"/>
+      <use xlink:href="#pine" transform="translate(38 1) scale(.8 1.12)"/>
+      <use xlink:href="#pine" transform="translate(49 3) scale(.85 .68)"/>
+    </g>
+    <g id="land">
+      <path fill="url(#hill)" d="M0 155 410 296 517 257 580 312 605 316 640 355 671 362 716 333 744 336 758 326 818 366 841 373 866 386 900 392 931 407 983 387 1003 388 1072 349 1108 353 1190 270 1280 282V476H0Z"/>
+      <path fill="#405565" d="M1280 244 1246 261 1175 328 1140 336 1096 376 1042 390 988 424 962 430 930 451 1280 461Z"/>
+      <path fill="#294857" d="M0 168 502 259 582 314 624 357 700 396 756 411 820 441 894 458H0Z"/>
+      <path fill="#213d4a" d="M1280 336 1224 370 1170 381 1123 413 1120 419 1065 428 1031 449 1003 460 1280 471Z"/>
+      <path fill="#132f3d" d="M0 231 602 354 646 401 716 434 747 439 819 471H0Z"/>
+      <g fill="#102735">
+        <path d="M1280 404 1190 423 1162 446 1124 449 1086 462 1059 471 1280 478Z"/>
+        <use xlink:href="#grove" transform="translate(1126 452) scale(.52 .62)"/>
+        <use xlink:href="#grove" transform="translate(1152 451) scale(.66 .86)"/>
+        <use xlink:href="#grove" transform="translate(1175 442) scale(1 1.18)"/>
+        <use xlink:href="#grove" transform="translate(1221 429) scale(1.34 1.6)"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1280v477H0z"/>
+  <circle cx="955" cy="362" r="318" fill="url(#light)"/>
+  <g fill="#ffd7ae" opacity=".38">
+    <path d="M680 292q52-3 73-9t34 0l132 11zM974 273l85-5 31-4 34 3 122-5-112 10Z"/>
+    <path d="M1056 221q21-2 44-9l66-5 27 3 87-10v9l-86 7zM696 255l91 2 69-2-74-3Z"/>
+  </g>
+  <circle cx="955" cy="337" r="54" fill="#ffe5aa"/>
+  <g stroke="#203845" stroke-width="2.3" stroke-linecap="round" fill="none">
+    <path d="M766 252q8-2 13 4 4-9 12-10M813 224q6-1 11 4 3-6 9-7M785 207q4 0 7 3 2-5 8-6"/>
+  </g>
+  <path fill="url(#sea)" d="M0 446h1280v354H0z"/>
+  <use xlink:href="#land" transform="translate(0 789) scale(1 -.69)" opacity=".55"/>
+  <use xlink:href="#land"/>
+  <g fill="none" stroke="#ffd394" stroke-linecap="round">
+    <path opacity=".6" stroke-width="2" d="M924 461h59m-80 6h64m-50 8h74m-54 9h43m-70 5h31m-17 11h51m22 13h-83m39 10h34m-76 6h37m26 10h24m-66 6h35m-75 9h60m22 6h18m-74 17h59m8 17h-38m-50 20h40"/>
+    <path opacity=".38" stroke-width="4" d="M942 469h44m-79 13h35m-10 14h69m-53 12h-56m69 22h45m-64 23h21m-32 19h85m-92 21h-45m26 42h65"/>
+  </g>
+  <g stroke="#ffdbc3" opacity=".28" stroke-width="1.5">
+    <path d="M780 488h74m246 4h63m-430 28h103m196-10h47m-319 30h53m210 16h74m-22 8h153m-538 24h147m188 14h78m-515 13h163m-51 49h183"/>
+  </g>
+  <g fill="#0b2330">
+    <path d="M0 325 452 394 483 426 527 460 565 472 600 511 672 537 708 559 780 579 806 591 742 600 661 606 584 646 502 713 491 800H0Z"/>
+    <use xlink:href="#grove" transform="translate(542 490) scale(1.5 2.8)"/>
+    <use xlink:href="#grove" transform="translate(603 525) scale(1.14 2)"/>
+    <use xlink:href="#grove" transform="translate(656 549) scale(1.07 1.45)"/>
+    <use xlink:href="#grove" transform="translate(703 573) scale(.9 1.12)"/>
+  </g>
+  <path fill="url(#shade)" d="M0 0h1280v800H0z"/>
+  <path fill="url(#haze)" d="M0 0h1280v800H0z"/>
+</svg>
