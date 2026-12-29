@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { observe, readTrial, start, recordLock } from '../docs/app/state.js';
 import { dashboard, layout, catalog, readLayout, accents, homeTypes } from '../docs/panel/config.js';
 import { savedReadings, reading, encode, decode, isExpired, fromClaude, fromCodex } from '../docs/panel/limits.js';
 import { normalize, savedWeather, location, sky } from '../docs/panel/weather.js';
@@ -107,4 +108,21 @@ test('countdowns use calendar days and links allow only explicit HTTPS destinati
   for (const url of ['relative','http://example.com','data:,text','https://user@example.com/']) {
     assert.equal(safeLink(url),null);
   }
+});
+
+test('screen check preserves old measurements and compares requested lengths and wake lock changes', () => {
+  const legacy = {start:now,last:now+15000,reason:''};
+  assert.deepEqual(readTrial(legacy),{...legacy,reason:'reload',minutes:480,wake:'unknown',touched:false});
+  assert.equal(readTrial({...legacy,minutes:0}),null);
+  for (const minutes of [15,60,480]) {
+    let trial = start(now,minutes,'on');
+    for (let s=15;s<=minutes*60;s+=15) trial=observe(trial,now+s*1000);
+    assert.equal(trial.reason,'complete');
+    assert.deepEqual(readTrial(trial),trial);
+    assert.equal(recordLock(trial,'off'),trial);
+  }
+  assert.equal(recordLock(start(now,15,'on'),'off').wake,'lost');
+  assert.equal(recordLock(start(now,15,'off'),'on').wake,'mixed');
+  assert.equal(observe(start(now,15,'on'),now+2000,'freeze').reason,'freeze');
+  assert.throws(()=>start(now,30));
 });

@@ -69,7 +69,7 @@
           </button>
           <button id="trial">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8m-4-3v3"/></svg>
-            <span id="trial-label">Prova 8 ore</span>
+            <span id="trial-label">Prova schermo</span>
           </button>
         </div>
         <div id="paging" hidden>
@@ -127,8 +127,19 @@
         <output id="elapsed" aria-live="off">00:00:00</output>
         <p id="verdict" role="status"></p>
         <p id="details"></p>
+        <div id="trial-choices">
+          <label for="length">Durata</label>
+          <select id="length">
+            <option value="15">15 minuti</option>
+            <option value="60">1 ora</option>
+            <option value="480" selected>8 ore</option>
+          </select>
+          <button id="wake-trial" hidden>Tieni acceso</button>
+          <p id="trial-lock"></p>
+        </div>
         <button id="start-trial" class="primary">Avvia la prova</button>
-        <p>Il browser segnala quando la pagina viene nascosta o smette di aggiornarsi per oltre 30 secondi. Controlla di persona che sia ancora visibile. La prova non misura la voce.</p>
+        <p>Lascia la pagina in vista. Se Silk la nasconde o si ferma per oltre 30 secondi, registriamo l’ultimo aggiornamento utile. Verifica anche a vista. La prova non misura la voce.</p>
+        <div id="past"></div>
       </div>
       <div id="confirm" hidden>
         <p>Rimuovi da questo browser tutti i dati di EchoRelay, compresi widget personali, timer, prove e file offline? Un’eventuale icona dell’app va rimossa dal menu del dispositivo.</p>

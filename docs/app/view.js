@@ -6,7 +6,7 @@ export function say(id, text) {
 }
 
 const titles = {
-  detail: 'Widget', options: 'Impostazioni', minutes: 'Timer visivo', report: 'Prova di 8 ore', confirm: 'Rimuovere i dati?',
+  detail: 'Widget', options: 'Impostazioni', minutes: 'Timer visivo', report: 'Prova dello schermo', confirm: 'Rimuovere i dati?',
 };
 let previous;
 export function openSheet(name) {
@@ -82,19 +82,44 @@ const verdicts = {
   clock: 'L’orologio è tornato indietro.',
   reload: 'La pagina è stata riaperta.',
   stop: 'Prova interrotta da te.',
-  complete: 'Otto ore senza interruzioni rilevate.',
+  complete: 'Nessuna interruzione rilevata.',
+  freeze: 'Il browser ha sospeso la pagina.',
   '': 'Prova in corso.',
 };
+const locks = {
+  on:'Blocco schermo attivo',off:'Schermo automatico',lost:'Blocco rilasciato',mixed:'Blocco cambiato',
+  unknown:'Stato schermo sconosciuto',unsupported:'Blocco non disponibile',
+};
+function trialSummary(t) {
+  const target = t.minutes === 480 ? '8 ore' : t.minutes === 60 ? '1 ora' : '15 min';
+  return target + ' · ' + locks[t.wake] + (t.touched ? ' · Interazione rilevata' : '');
+}
+export function showHistory(trials = []) {
+  const past = el('past');
+  past.replaceChildren();
+  if (!trials.length) return;
+  const heading = document.createElement('h3');
+  heading.textContent = 'Prove precedenti';
+  past.append(heading);
+  for (const t of trials) {
+    const row = document.createElement('p');
+    const date = new Date(t.start).toLocaleDateString('it-IT',{day:'numeric', month:'short'});
+    row.textContent = date + ' ' + hour(t.start) + ' · ' + duration(t.last - t.start) +
+      ' su ' + trialSummary(t) + '. ' + verdicts[t.reason];
+    past.append(row);
+  }
+}
 function showTrial(trial) {
   const running = trial && !trial.reason;
   const time = trial ? duration(trial.last - trial.start) : '00:00:00';
-  say('trial-label', running ? time : trial ? 'Esito prova' : 'Prova 8 ore');
+  say('trial-label', running ? time : trial ? 'Esito prova' : 'Prova schermo');
   if (el('report').hidden) return;
+  el('trial-choices').hidden = Boolean(running);
   say('elapsed', time);
   say('verdict', trial ? verdicts[trial.reason] : 'Quanto resta aperto il pannello?');
   say('details', trial
-    ? 'Inizio alle ' + hour(trial.start) + '. Ultimo aggiornamento valido alle ' + hour(trial.last) + '.'
-    : 'Avvia la prova e lascia lo schermo fermo. Nelle impostazioni puoi chiedere al browser di tenerlo acceso.');
+    ? trialSummary(trial) + '. Inizio ' + hour(trial.start) + '. Ultimo riscontro ' + new Date(trial.last).toTimeString().slice(0,8) + '.'
+    : 'Prova prima per 15 minuti. Poi confronta il tempo con e senza la richiesta di tenere acceso lo schermo.');
   say('start-trial', running ? 'Interrompi prova' : trial ? 'Nuova prova' : 'Avvia la prova');
 }
 

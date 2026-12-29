@@ -1,7 +1,7 @@
 import { boundedUpdate } from './update.js';
 import { dashboard } from '../panel/controller.js';
-import { localData, observe, start } from './state.js';
-import { closeSheet, el, notice, openSheet, paint, say, showStorage } from './view.js';
+import { localData, observe, start, recordLock } from './state.js';
+import { closeSheet, el, notice, openSheet, paint, say, showStorage, showHistory } from './view.js';
 import { fullscreen, installation, screenLock } from './device.js';
 import { dataKey, forgetOffline, offline } from './offline.js';
 
@@ -49,7 +49,19 @@ const install = installation((status, offer) => {
   el('install').hidden = !offer;
   el('offer').hidden = !offer;
 });
-const wake = screenLock(({ capable, wanted, pending, text }) => {
+let wakeState = 'unknown';
+const wake = screenLock(({ capable, wanted, pending, held, text }) => {
+  if (!pending) {
+    wakeState = !capable ? 'unsupported' : held ? 'on' : 'off';
+    const trial = recordLock(state.trial,wakeState);
+    if (trial !== state.trial) {state.trial = trial;save();}
+  }
+  el('wake-trial').hidden = !capable;
+  el('wake-trial').disabled = pending;
+  el('wake-trial').setAttribute('aria-pressed',String(wanted));
+  el('start-trial').disabled = pending;
+  say('wake-trial',wanted ? 'Rilascia schermo' : 'Tieni acceso');
+  if (text) say('trial-lock',text);
   el('wake').hidden = !capable;
   el('wake').disabled = pending;
   el('wake').setAttribute('aria-pressed', String(wanted));
@@ -83,7 +95,7 @@ el('update').onclick = async () => {
   else if (result === 'web' && navigator.onLine) location.reload();
   else say('update-status',result === 'current' ? 'Pannello aggiornato.' : 'Verifica non riuscita. Riprova con la rete attiva.');
 };
-el('wake').onclick = wake.toggle;
+el('wake').onclick = el('wake-trial').onclick = wake.toggle;
 el('remove').onclick = () => {
   say('reset-info', '');
   openSheet('confirm');
@@ -138,7 +150,7 @@ function tick(reason = '') {
   const now = Date.now();
   if (state.trial && !state.trial.reason) {
     state.trial = observe(state.trial, now, reason);
-    if (state.trial.reason || now - lastSaved >= 60000) save();
+    if (state.trial.reason || now - lastSaved >= 15000) save();
   }
   board.tick(now);
   paint(state, now);
@@ -146,19 +158,31 @@ function tick(reason = '') {
 
 el('trial').onclick = () => {
   openSheet('report');
+  showHistory(state.history);
   tick();
 };
 el('start-trial').onclick = () => {
   if (state.trial && !state.trial.reason) {
     tick('stop');
   } else {
-    state.trial = start(Date.now());
+    if (state.trial) state.history = [state.trial,...(state.history || [])].slice(0,4);
+    state.trial = start(Date.now(), Number(el('length').value),wakeState);
     save();
     tick();
     closeSheet();
   }
 };
 
+function interaction(event) {
+  if (!event.isTrusted || !state.trial || state.trial.reason || state.trial.touched) return;
+  tick();
+  if (state.trial.reason) return;
+  state.trial.touched = true;
+  save();
+}
+document.addEventListener('pointerdown',interaction,{passive:true,capture:true});
+document.addEventListener('keydown',interaction,true);
+document.addEventListener('freeze',()=>tick('freeze'));
 document.addEventListener('visibilitychange', () => {
   tick(document.hidden ? 'hidden' : '');
   if (!document.hidden && active && mode !== 'loading') refresh();

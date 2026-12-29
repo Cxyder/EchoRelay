@@ -53,7 +53,7 @@ export function editLayout({box, initial, apply, reset, defaults}) {
     });
     for (const item of catalog) {
       if (items.some(w => w.type === item.type) || items.length >= 9) continue;
-      choices.append(button('+ ' + item.title,()=>{
+      choices.append(button('+ ' + (item.type === 'world' ? 'Fuso orario' : item.title),()=>{
         dirty();
         let id = item.id;
         let i = 1;

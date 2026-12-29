@@ -35,6 +35,8 @@ export async function sample(browser, url, width, height, mode = 'normal') {
     viewport: {width, height}, timezoneId: 'Europe/Rome', locale: 'it-IT', hasTouch: true,
   });
   ctx.on('request', request => {
+    if (mode === 'weather' && request.method() === 'GET' &&
+        ['https://geocoding-api.open-meteo.com','https://api.open-meteo.com'].includes(new URL(request.url()).origin)) return;
     if (!request.url().startsWith(url) || request.method() !== 'GET' || /mic\.(html|css|js)/.test(request.url())) {
       errors.push('Unexpected request ' + request.url());
     }
@@ -101,13 +103,14 @@ export async function sample(browser, url, width, height, mode = 'normal') {
 
 export async function fits(page) {
   const overflow = await page.evaluate(() => {
-    const elements = [...document.querySelectorAll('main button,main h1,#clock,#date,#intro')];
+    const elements = [...document.querySelectorAll('main button,main h1,#clock,#date,#intro,#tiles .quota-row')];
     const visible = elements.filter(el => el.offsetWidth > 0);
     return visible.filter(el => {
       const {top, left, bottom, right, width, height} = el.getBoundingClientRect();
       return top < -1 || left < -1 || right > innerWidth + 1 || bottom > innerHeight + 1 ||
         el.scrollWidth > el.clientWidth + 2 || (el.tagName === 'BUTTON' && (width < 44 || height < 44));
-    }).map(el => el.id || el.tagName);
+    }).map(el => [el.id || el.dataset.type || el.tagName,
+      Object.values(el.getBoundingClientRect().toJSON()).map(Math.round), el.scrollWidth, el.clientWidth]);
   });
   assert.deepEqual(overflow, [], JSON.stringify(await page.viewportSize()) + ' ' + overflow.join(' '));
 }

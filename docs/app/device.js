@@ -59,7 +59,8 @@ export function screenLock(update) {
   let lock = null;
   let pending = false;
   const capable = Boolean(navigator.wakeLock && navigator.wakeLock.request);
-  const show = text => update({ capable, wanted, pending, text });
+  const status = () => ({capable,wanted,pending,held:Boolean(lock && !lock.released)});
+  const show = text => update({...status(),text});
 
   async function acquire() {
     if (!wanted || lock || pending || document.hidden) return;
@@ -86,7 +87,7 @@ export function screenLock(update) {
       show('Il browser ha rifiutato la richiesta.');
     } finally {
       pending = false;
-      update({ capable, wanted, pending });
+      update(status());
     }
   }
 
