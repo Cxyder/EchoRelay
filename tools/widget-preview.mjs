@@ -11,6 +11,8 @@ export async function renderWidget(browser, bundle) {
   page.on('console', line => { if (!/FontUtils|ERR_INTERNET_DISCONNECTED/.test(line.text())) console.log(line.type(), line.text().slice(0,200)); });
   page.on('pageerror', err => errors.push(err.message));
   page.on('request', req => {
+    // The reference renderer probes its own default fonts even in offline mode.
+    if (/^https:\/\/d1gkjrhppbyzyh\.cloudfront\.net\/[\w-]+\.ttf$/.test(req.url())) return;
     if (req.url().startsWith('http')) errors.push(req.url());
   });
   for (const size of [192, 450, 512]) {
@@ -42,11 +44,11 @@ export async function renderWidget(browser, bundle) {
       const error = event => window.errors.push(JSON.stringify(event));
       const host = library.default.create({
         view, content: library.Content.create(JSON.stringify(doc), '{}'),
-        environment: { lang: 'it-IT', allowOpenURL: allow },
+        environment: { lang: 'it-IT', allowOpenUrl: allow },
         theme: 'dark', mode: 'HUB', utcTime: Date.now(), localTimeAdjustment: 0,
         viewport: { width: 328, height: 552, dpi: 160, shape: 'RECTANGLE' },
         onPEGTLError: error, onRunTimeError: error, onSendEvent: error,
-        onOpenUrl: url => { window.events.push(url); return false; },
+        onOpenUrl: async url => { window.events.push(url); return false; },
       });
       window.renderer = host;
       await host.init();
@@ -59,8 +61,7 @@ export async function renderWidget(browser, bundle) {
     assert.match(await label(), /18:42/);
     await page.getByText('Avvia 5 minuti', {exact:true}).first().tap({timeout: 4000});
     await page.clock.setFixedTime(start + 350);
-    await page.waitForFunction(() => document.body.innerText.includes('Azzera timer'), null, {timeout: 3000})
-      .catch(async err => {console.log('After timer tap', await label(), await page.evaluate(() => [window.errors,Object.keys(window.renderer), document.elementFromPoint(160,435)?.outerHTML?.slice(0,300)])); throw err;});
+    await page.waitForFunction(() => document.body.innerText.includes('Azzera timer'), null, {timeout: 3000});
     await page.clock.setFixedTime(start + 18000);
     await page.waitForFunction(() => document.body.innerText.includes('04:42'), null, {timeout: 3000});
     await page.screenshot({path:'artifacts/widget-running.png'});
@@ -69,6 +70,14 @@ export async function renderWidget(browser, bundle) {
     await page.getByText('Azzera timer', {exact:true}).first().tap({timeout: 4000});
     await page.clock.setFixedTime(start + 302000);
     await page.waitForFunction(() => document.body.innerText.includes('Timer visivo'), null, {timeout: 3000});
+    assert.equal((await label()).includes('Apri EchoRelay'), allow);
+    if (allow) {
+      await page.getByText('Apri EchoRelay', {exact:true}).first().tap({timeout:4000});
+      await page.clock.setFixedTime(start + 303000);
+      await page.waitForFunction(() => document.body.innerText.includes('Apertura fallita'), null, {timeout:3000});
+      await page.screenshot({path: 'artifacts/widget-denied.png'});
+    }
+    assert.deepEqual(await page.evaluate(() => window.events), allow ? ['https://cxyder.github.io/EchoRelay/'] : []);
     assert.deepEqual(errors.concat(await page.evaluate(() => window.errors)), []);
   }
   await page.close();
