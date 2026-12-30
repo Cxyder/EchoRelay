@@ -139,3 +139,30 @@ test('short layout codes represent only built-in settings and never private cont
   named.widgets[0].title = 'My private title';
   assert.equal(codeFor(named),null);
 });
+
+test('layout CLI round-trips the documented assistant preset',()=>{
+  const invoke = (...args) => spawnSync(process.execPath,['tools/layout.mjs',...args],{encoding:'utf8'});
+  const cli = invoke('weather','usage','checklist','note','--accent=mint');
+  assert.equal(cli.status,0,cli.stderr);
+  assert.match(cli.stdout,/\n101234\n$/);
+  assert.equal(invoke('101234').stdout,cli.stdout);
+  assert.equal(invoke('weather','weather').status,1);
+});
+
+test('public assets and the two Pages layouts carry no saved personal data',()=>{
+  const raw = readFileSync('docs/sw.js','utf8');
+  const list = raw.split('const shell = [')[1].split('].map(')[0];
+  const shell = [...list.matchAll(/'([^']+)'/g)].map(m=>m[1]);
+  assert.equal(new Set(shell).size,shell.length);
+  for (const name of shell) {
+    assert.doesNotMatch(name,/data\/|\.txt|^https?:/);
+    const file = name === './' ? 'index.html' : name;
+    assert.ok(readFileSync('docs/' + file).length > 0);
+  }
+  for (const scope of [config.home,config.personal]) {
+    for (const w of scope.widgets) {
+      assert.ok(Object.keys(w).every(k=>['type','id','title','zone'].includes(k)));
+    }
+  }
+  assert.equal(readFileSync('docs/dashboard.json','utf8').includes('usedPercent'),false);
+});

@@ -1,11 +1,11 @@
 # EchoRelay sul tuo Echo Show
 
-[Apri il pannello in Silk](https://cxyder.github.io/EchoRelay/?v=3) · [Prova il widget Alexa](https://cxyder.github.io/EchoRelay/widget/) · [Codice sorgente](../README.md)
+[Apri il pannello in Silk](https://cxyder.github.io/EchoRelay/apri.html) · [Prova il widget Alexa](https://cxyder.github.io/EchoRelay/widget/) · [Codice sorgente](../README.md)
 
 ## Parti dallo Show
 
-1. Di’ **«Alexa, apri Silk»** e digita `cxyder.github.io/echorelay`. Sul sito originale puoi usare anche le maiuscole. Se vedi ancora il vecchio test, apri [il pannello aggiornato](https://cxyder.github.io/EchoRelay/?v=3).
-2. Quando vedi l’orologio sul lago, tocca **Avvia in locale**. Si aprono il timer visivo e la prova dello schermo. L’Echo esegue il codice nel browser. Per il primo accesso serve Internet. Puoi tenere il PC spento.
+1. Di’ **«Alexa, apri Silk»** e digita `cxyder.github.io/echorelay`. Sul sito originale puoi usare anche le maiuscole. Se avevi la versione con il solo orologio, termina prima la prova che vuoi conservare e apri [l’aggiornamento](https://cxyder.github.io/EchoRelay/apri.html) con Internet attivo. Non cancellare i dati di Silk.
+2. Quando vedi l’orologio sul lago, tocca **Avvia in locale**. Se avevi già attivato il pannello, trovi direttamente le schede **Oggi** e **Personale**. L’Echo esegue il codice nel browser. Per il primo accesso serve Internet. Puoi tenere il PC spento.
 3. Tocca la scritta in basso a destra per leggere cosa ha salvato il browser. Su uno schermo stretto la trovi sotto i pulsanti. Salva nei preferiti, se disponibili, l’indirizzo finale `https://cxyder.github.io/EchoRelay/`. L’indirizzo breve deve prima passare da un’altra pagina e può richiedere la rete.
 4. Se trovi **Installa app**, puoi chiedere al browser di aggiungere l’app web. Conferma nel riquadro di sistema se compare. Se il tasto manca, puoi usare il pannello in Silk. Avviarlo nel browser non installa software di sistema.
 
@@ -15,29 +15,46 @@
 
 | Cosa leggi | Cosa ha verificato il pannello |
 | --- | --- |
-| Copia offline pronta | Il browser ha confermato i file necessari alla pagina principale. Può rimuoverli per liberare spazio. Il widget e la guida richiedono la rete. |
+| Copia offline pronta | Il browser ha confermato i file necessari alla pagina principale. Può rimuoverli per liberare spazio. Il widget Amazon e la sua guida richiedono la rete. |
 | Solo online | Il codice funziona nella scheda aperta. Per riaprirla serve Internet. |
 | Copia da verificare | Il salvataggio non è confermato. Con la rete attiva tocca la scritta e poi **Riprova il salvataggio**. |
 | Installazione confermata | Il browser ha comunicato che ha installato la web app. Alexa mantiene il controllo del sistema. |
 
 Usa l’icona con i cursori per aprire **Impostazioni**. Le quattro parentesi aprono lo schermo intero se disponibile. **Timer** avvia un conto alla rovescia visivo da 5, 15, 25 o 60 minuti. È silenzioso e non può svegliare il dispositivo. Per tornare all’orologio tocca **Azzera**.
 
+## Crea la tua pagina personale
+
+**Oggi** mostra un calendario, un orologio di esempio e l’accesso al meteo. **Personale** conserva i dati su questo browser. Quando torni a Oggi non vedi città, consumi o attività. Chiunque abbia accesso allo schermo può riaprire Personale. L’ultima scheda resta selezionata. Non è previsto un account né un PIN.
+
+1. Tocca **Personale** e la matita. Puoi cambiare titoli, ordine, colore e visualizzazione dei secondi. Tocca la croce per nascondere un widget, il più per aggiungerlo. Salva. Se hai più di tre widget, scorri di lato o usa le frecce.
+2. Per una modifica assistita descrivi la disposizione desiderata a un agente che abbia letto [le istruzioni del progetto](../AGENTS.md). Scegli **Codice disposizione**. Prova `101234` per meteo, limiti AI, lista e nota. Controlla l’anteprima e salva. Il codice non contiene i dati personali. I nomi e il fuso orario tornano ai valori standard.
+3. Per titoli e fusi personalizzati usa **Configura con un assistente AI**. Il JSON contiene solo la struttura. Controlla comunque che i titoli non contengano informazioni riservate. Carica la bozza, controlla il risultato e salva. Per tornare ai valori del progetto usa **Ripristina disposizione del progetto** e salva.
+
+![Esempio in Chromium con città, letture e attività di prova](images/personal.png)
+
+*Dati sintetici. Nessuna lettura è precompilata sulla pagina pubblica.*
+
+**Meteo** cerca una città quando premi Cerca. La ricerca invia il testo a [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api). Dopo la scelta, la pagina chiede le [previsioni](https://open-meteo.com/en/docs) per le coordinate approssimate della città mentre il widget è visibile, normalmente ogni 30 minuti. Non chiede il GPS. Senza rete mostra l’ultima lettura disponibile. Tocca **Dimentica città** per rimuoverla. Dati meteo e località da Open-Meteo e [GeoNames](https://www.geonames.org/), con [attribuzione CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La [versione gratuita](https://open-meteo.com/en/terms) è per uso non commerciale.
+
+**Limiti AI** mostra la quota rimasta di Codex e Claude per le finestre disponibili. Inserisci una percentuale o controlla il codice di 16 cifre della lettura. Non sono valori in tempo reale. [Come ottenere i dati e usare la versione per rete locale](USAGE.it.md).
+
+**Note e attività** restano nel browser. Su dispositivi con [riconoscimento italiano locale](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/processLocally) già disponibile appare **Detta in italiano**. Dopo il tocco puoi dettare una sola frase, per un massimo di 15 secondi. Controlla e salva. Un blocco del microfono può impedire il funzionamento. Non ci sono ascolto continuo o invio dell’audio a un assistente.
+
 ## Verifica quanto dura
 
-1. Tieni aperta una sola scheda di EchoRelay. Tocca **Prova 8 ore → Avvia la prova**. Annota l’ora con un altro orologio.
-2. Lascia lo Show fermo. Se torna alla Home, annotalo prima di riaprire Silk. Se il browser ha conservato i dati, trovi **Esito prova** sul pannello.
-3. Dopo otto ore controlla se vedi ancora l’orologio e tocca **Esito prova**. Se il conteggio è ancora in corso, tocca la sua durata.
-4. Per confrontare due prove, ripeti dopo aver attivato **Impostazioni → Tieni acceso**. La richiesta può essere rifiutata o revocata. Lo schermo intero e questa funzione sono indipendenti.
+1. Tieni aperta una sola scheda. Scegli **Prova schermo → 15 minuti → Avvia la prova**. Annota l’ora con un altro orologio.
+2. Lascia fermo lo Show. Se torna alla Home, annotalo prima di riaprire Silk. Tocca **Esito prova** per leggere l’ultimo riscontro. Una pagina nascosta non dimostra che il browser si sia chiuso.
+3. Se presente, prova **Tieni acceso** e ripeti. Il sistema può rifiutare o revocare la richiesta. Prova poi un’ora e infine otto ore. Le quattro prove precedenti restano nel browser quando la memoria è disponibile.
 
-La pagina conta gli aggiornamenti osservati finché rimane in primo piano. Si ferma se viene nascosta, se l’orologio arretra o se mancano aggiornamenti per oltre 30 secondi. Salva un punto di controllo al minuto, se il browser lo permette. Una riapertura dopo un arresto improvviso può perdere l’ultimo minuto. Un esito completo indica che il codice non ha rilevato interruzioni. Serve comunque un controllo a vista. La prova non misura la durata della sessione vocale.
+La misurazione si ferma se la pagina viene nascosta o sospesa, se l’orologio arretra o se mancano aggiornamenti per oltre 30 secondi. Durante la prova salva un punto di controllo ogni 15 secondi. Dopo un arresto improvviso il tempo indicato può essere inferiore a quello reale. Il pannello segnala se ha rilevato un tocco o un tasto. Un esito completo significa che non ha rilevato interruzioni. Controlla anche a vista. La prova non misura la voce o la durata di una sessione Alexa.
 
-Il pannello memorizza nel browser lo stato di avvio, la scadenza del timer e l’esito dell’ultima prova. I file arrivano da GitHub Pages. Non invia i risultati. In **Impostazioni → Rimuovi dati locali** puoi eliminare i dati e i file offline di EchoRelay. Se hai installato una web app, rimuovi anche l’icona dal dispositivo.
+**Impostazioni → Cerca aggiornamenti** permette di verificare le nuove versioni. **Rimuovi dati locali** elimina anche liste, note, città, letture, timer, prove e file offline del pannello. Un’altra pagina sulla stessa origine può condividere la memoria del browser. Evita segreti e credenziali.
 
 ## Il widget sulla Home
 
 Apri [la guida al widget](https://cxyder.github.io/EchoRelay/widget/). Puoi copiare il codice o scaricare il file JSON da un browser. L’editor Amazon permette di inviare un’anteprima temporanea a un dispositivo idoneo. Per installarla devi associarla a una skill e costruire il modello di interazione. La presenza del tuo Show tra i dispositivi selezionabili va verificata. Il progetto non è pubblicato nella galleria Amazon.
 
-Il widget mostra l’ora e ha il suo timer visivo da cinque minuti. L’esecuzione di questi due comandi non richiede un server personale. Se il dispositivo permette l’apertura di URL, mostra anche **Apri EchoRelay**. La Home resta quella di Amazon. Nessuna di queste funzioni abilita il microfono, cambia assistente o trasferisce il contesto di Dot o Muse.
+Il widget mostra l’ora e ha il suo timer visivo da cinque minuti. L’esecuzione di questi due comandi non richiede un server personale. Se il dispositivo permette l’apertura di URL, mostra anche **Apri EchoRelay**. La Home resta quella di Amazon. Il widget APL non abilita il microfono, non cambia assistente e non trasferisce il contesto di Dot o Muse.
 
 ## Se pubblichi una tua copia
 

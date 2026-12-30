@@ -1,23 +1,33 @@
 # EchoRelay
 
-**A touch panel for Echo Show, with a matching Alexa widget.** Start in Silk. No computer, personal server, subscription or API key is needed to run the panel.
+**Turn an Echo Show into a personal dashboard in Silk.** The clock, widgets and visual timer run on the display. Start without a computer, personal server, subscription or API key. The interface is in Italian.
 
-[Apri EchoRelay](https://cxyder.github.io/EchoRelay/?v=3) · [Widget per Alexa](https://cxyder.github.io/EchoRelay/widget/) · [Guida in italiano](docs/INIZIA.it.md) · [Tests](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
+[Apri EchoRelay](https://cxyder.github.io/EchoRelay/apri.html) · [Guida in italiano](docs/INIZIA.it.md) · [AI editing guide](AGENTS.md) · [Tests](https://github.com/Cxyder/EchoRelay/actions/workflows/ci.yml) · [MIT](LICENSE)
 
-![EchoRelay showing local time, timer controls and the eight-hour test](docs/images/panel.png)
-
-*Chromium preview at 960 × 600. Installation, offline reopening and screen lifetime on a physical Echo Show 8 (3rd generation) are unverified.*
+![The public EchoRelay dashboard in Chromium at 960 x 600](docs/images/panel.png)
 
 ## Start on the display
 
-1. Open Silk and enter [cxyder.github.io/echorelay](https://cxyder.github.io/echorelay/). The [short links](https://github.com/Cxyder/cxyder.github.io) handle capitalization on the original site. Bookmark the **final** address after the redirect.
-2. Tap **Avvia in locale**. The clock and visual timer run on the device. **Copia offline pronta** means the browser confirmed a complete cached copy. **Solo online** means the panel needs the network to reopen. Browsers can evict cached data.
-3. Look under **Impostazioni** for **Installa app**. The button appears only when the browser exposes a web app installation request. Installation, saving a copy and opening in full screen are separate operations. Amazon decides when a device returns to the Home screen.
-4. To measure foreground time, select **Prova 8 ore** and **Avvia la prova**. Leave the screen alone. Optionally compare a second trial with **Tieni acceso** enabled. Verify the panel visually when you return.
+1. Open Silk and enter [cxyder.github.io/echorelay](https://cxyder.github.io/echorelay/). The original site accepts [all capitalization variants](https://github.com/Cxyder/cxyder.github.io). On an older installation, [open the updater](https://cxyder.github.io/EchoRelay/apri.html) once online, after any running screen check.
+2. Tap **Avvia in locale** on first use. **Copia offline pronta** means that the browser verified the app files. Bookmark the final address `https://cxyder.github.io/EchoRelay/` to reopen the panel offline. Browser storage can be evicted. Installation and keeping Silk visible are separate capabilities.
+3. Switch from **Oggi** to **Personale**. Use the pencil to choose and rename widgets, move them, set the accent color or show seconds. Swipe across the tiles or use the arrows to switch groups of three. Your last page is remembered when storage is available.
+4. To check how long Silk stays in front, tap **Prova schermo**, choose 15 minutes, one hour or eight hours and start. Repeat with **Tieni acceso**, if available. Compare the saved observations with what you see on the real device. The browser or OS can [release the screen wake lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API).
 
-The panel records its last observed foreground time, checks for hidden pages, reloads and gaps over 30 seconds, and stops at the first interruption it detects. A successful checkpoint cannot prove continuous physical visibility. The countdown is silent and never sends an alarm in the background.
+A physical Echo Show 8 (3rd generation) displayed the previous panel and reported a complete browser cache. This is a user observation. It establishes neither a standalone installation nor an uninterrupted eight-hour session. The screenshots here are from Chromium.
 
-## Add a widget
+## Build a personal page
+
+![Private layout on the test runner with sample weather, quotas and a task](docs/images/personal.png)
+
+*The weather, limits and task shown above are synthetic examples. A fresh copy has no city or account data.*
+
+- **Nine widget types.** Weather, Codex and Claude usage, checklist, note, calendar, world clock, counter, site links and a countdown. A visual timer is always available.
+- **Assistant-friendly editing.** Ask any coding assistant to read [AGENTS.md](AGENTS.md). A short layout code can change your personal setup without publishing it. For example, `101234` selects weather, usage, tasks and notes. The JSON editor supports custom titles and time zones. Shared defaults live in [dashboard.json](docs/dashboard.json).
+- **Weather.** Choosing a city opts into [Open-Meteo](https://open-meteo.com/en/docs) requests. A stored forecast remains available offline. The free endpoint is for [non-commercial use](https://open-meteo.com/en/terms).
+- **AI usage.** The public app accepts manual percentages or a timestamped 16-digit reading. The [local converters](tools/read-usage.mjs) accept official [Codex](https://developers.openai.com/codex/app-server/) and [Claude Code](https://code.claude.com/docs/en/statusline) data. No account login is embedded. The [optional LAN edition](docs/USAGE.it.md) can read two files from your own private HTTPS origin.
+- **Dictation.** Notes and tasks can accept a single phrase after a tap, only when the browser reports local Italian recognition. There is no remote fallback, always-on listener or replacement for Alexa.
+
+## Optional Amazon Home widget
 
 The [widget page](https://cxyder.github.io/EchoRelay/widget/) provides the APL document, a package manifest and step-by-step installation instructions. The clock and five-minute visual timer use local APL expressions. They do not call the voice service. On devices that expose [OpenURL](https://developer.amazon.com/en-US/docs/alexa/alexa-presentation-language/apl-open-url-command.html), a tap requests the panel. Others show its address. Timer state is separate from the web app and can reset when the widget reloads.
 
@@ -29,7 +39,7 @@ Publish the contents of `docs/` as a static HTTPS site. A public GitHub fork can
 
 On your own HTTPS deployment, open the panel’s widget guide to download a copy that points to **your** deployment. The guide derives the link and image addresses from its directory. The raw JSON in the repository and the preview screenshot show the original site. Use the generated files for your copy.
 
-GitHub Pages serves the files. The panel sends no telemetry, audio or trial records. Browser storage can contain an activation flag, the timer deadline, trial times and a reason for stopping. Sites on the same origin can share browser storage. **Impostazioni → Rimuovi dati locali** removes only this panel’s saved state, file cache and service worker. Remove an installed web app or Alexa widget separately using the device controls.
+GitHub Pages serves the files. The panel sends no telemetry, audio or trial records. Personal content lives in browser storage, including city, notes, tasks, links, readings, preferences, timer and screen checks. **Personale** is a local view with no access control. Anyone using the device can open it. Sites on the same origin can share browser storage. Avoid credentials and sensitive content. Use a separate trusted HTTPS origin if you need isolation. **Impostazioni → Rimuovi dati locali** removes only this panel’s saved state, file cache and service worker. Remove an installed web app or Alexa widget separately using the device controls.
 
 ## Optional voice experiments
 
@@ -118,7 +128,8 @@ The SQLite volume stores trial identifiers, pseudonymous correlation keys, timin
 
 ## Development
 
-- The browser app lives in `docs/app/`. The timer and trial model, device APIs, offline storage, view and controller are independent modules. Run `node tools/check-app.mjs` with Chrome to check touch, offline and fallback behavior. Increment the cache revision in `docs/sw.js` whenever a cached file changes. The worker installs a full revision and waits for older tabs to close.
+- The browser app lives in `docs/app/`. The timer and trial model, device APIs, offline storage, view and controller are independent modules. Run `node tools/check-app.mjs` with Chrome to check touch, offline and fallback behavior. Increment the cache revision in `docs/sw.js` whenever a cached file changes. The worker installs a complete revision. A visit to `apri.html` or a manual update can activate it without clearing user data.
+- Widget views, configuration and device-local data are in `docs/panel/`. Run `node tools/check-widgets.mjs`. For a private static site run `node tools/pack-lan.mjs` once, then `node tools/check-lan.mjs`. The test only uses simulated, isolated inputs.
 - The [self-contained APL document](docs/widget/EchoRelay.json) can be uploaded directly to the Alexa widget editor. The [example metadata](docs/widget/manifest.json) belongs in the editor’s package manifest. Amazon creates the presentation template.
 - `src/model/` owns vocabulary, trial storage and evidence rules. `src/controller.mjs` routes requests. `src/view/` generates APL and speech. `src/http.mjs` checks identity, freshness and the Amazon signature before dispatch.
 - With Node.js 24, run `npm ci --ignore-scripts`, `npm test` and `npm run demo`. Run `npm run model` after changing the example vocabulary. Use a [private vocabulary](docs/WORDS.it.md) for your own words.
