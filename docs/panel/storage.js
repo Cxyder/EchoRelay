@@ -26,7 +26,7 @@ export function localDay(ms) {
 // Restrict every write to keys belonging to this deployment. Never enumerate
 // or export arbitrary localStorage entries from the shared Pages origin.
 export function privateStore(prefix, onFailure) {
-  const names = ['view','layout','weather','usage','checklist','note','links','counter','countdown'];
+  const names = ['view','layout','weather','usage','lan','checklist','note','links','counter','countdown'];
   const memory = new Map();
   let durable = true;
   function id(key) {

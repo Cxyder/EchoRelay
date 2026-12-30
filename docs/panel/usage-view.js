@@ -25,7 +25,7 @@ export function usageFace({value,now}) {
   return box;
 }
 
-export function usageDetail({store,box,update}) {
+export function usageDetail({store,box,update,lan}) {
   const saved = () => savedReadings(store.get('usage'));
   const detail = node('div','usage-body');
   const showReadings = () => {
@@ -112,7 +112,10 @@ export function usageDetail({store,box,update}) {
       clear.textContent = 'Conferma eliminazione';
       return;
     }
+    lan.cancel();
+    store.set('lan',null);
     update(null);
+    lan.refresh();
     clear.hidden = true;
     clear.textContent = 'Elimina le letture';
     delete clear.dataset.confirm;
@@ -126,6 +129,8 @@ export function usageDetail({store,box,update}) {
   box.append(node('p','','Percentuali residue, senza collegamento continuo agli account. Ogni lettura fotografa un solo intervallo.'),
     detail,entry('Codice lettura EchoRelay',code),
     node('p','source','Usa il codice numerico fornito dall’assistente o dal convertitore locale. Non inserire password o chiavi API.'),
-    button('Controlla codice',preview), error, review, manual, clear);
+    button('Controlla codice',preview), error, review, manual, lan.controls(()=>{
+      showReadings();clear.hidden = !saved().length;
+    }), clear);
   return showReadings;
 }

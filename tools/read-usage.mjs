@@ -55,11 +55,14 @@ try {
   if (!['codex','codex-stdin','claude'].includes(kind)) throw Error();
   const raw = kind === 'codex' ? await codex() : await input();
   const items = (kind === 'claude' ? fromClaude : fromCodex)(raw,Date.now());
+  const plain = process.argv[3] === '--codes';
   const output = items.map(item => {
+    if (plain) return encode(item);
     const window = item.key.endsWith('5') ? '5 h' : '7 g';
     return window + ' · ' + Math.round(item.left) + '% residuo · ' + encode(item);
   });
-  console.log(output.join(' | ') || 'Limiti non disponibili');
+  if (plain) process.stdout.write(output.join('\n'));
+  else console.log(output.join(' | ') || 'Limiti non disponibili');
 } catch {
   // Keep the entire input, arbitrary child-process errors and account information private.
   console.error('Lettura non riuscita. Scegli codex, codex-stdin o claude e verifica la fonte locale.');

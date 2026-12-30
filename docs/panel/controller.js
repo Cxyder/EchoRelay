@@ -1,3 +1,4 @@
+import { localUsage } from './lan.js';
 import { endDictation } from './dictation.js';
 import { defaults, fallback } from './config.js';
 import { privateStore } from './storage.js';
@@ -19,6 +20,7 @@ export function dashboard(prefix) {
   const tiles = el('tiles');
   const box = el('detail');
   const weather = climate(local,draw);
+  const lan = localUsage(local,draw);
   const current = () => scene === 'home' ? config.home : (local.get('layout') || config.personal);
   const visible = () => current().widgets.slice(page*3,page*3+3);
   const info = (w, now) => {
@@ -40,12 +42,13 @@ export function dashboard(prefix) {
       draw();
     };
     detailTick = widgets[w.type].open({
-      ...info(w,Date.now()), box, store:local, climate:weather, update, close:closeSheet,
+      ...info(w,Date.now()), box, store:local, climate:weather, lan, update, close:closeSheet,
     });
   }
   el('sheet').addEventListener('panel-close',()=>{
     detailTick = null;
     endDictation();
+    lan.leave();
     weather.leave();
     box.replaceChildren();
   });
@@ -72,6 +75,9 @@ export function dashboard(prefix) {
       tiles.append(tile);
       if (focused === w.id) tile.focus({preventScroll:true});
     }
+    const showUsage = scene === 'personal' && list.some(w=>w.type==='usage');
+    if (!showUsage) lan.cancel();
+    else if (el('overlay').hidden) lan.auto(true,now);
     checkWeather(now);
   }
   function checkWeather(now) {
@@ -136,7 +142,7 @@ export function dashboard(prefix) {
       scene = local.get('view');
       draw();
     } else {
-      scene = 'home';page=0;weather.leave();tiles.replaceChildren();
+      scene = 'home';page=0;lan.cancel();weather.leave();tiles.replaceChildren();
       el('panel').classList.remove('seconds');
       el('manage').hidden = el('paging').hidden = true;
       delete el('panel').dataset.accent;
@@ -152,7 +158,7 @@ export function dashboard(prefix) {
     if (value.fallback) notice('Configurazione non disponibile. Uso i widget di base.');
   });
   document.addEventListener('visibilitychange',()=>{
-    if (document.hidden) weather.cancel();
+    if (document.hidden) { weather.cancel();lan.cancel(); }
     else if (active) draw();
   });
   window.addEventListener('storage',event=>{
@@ -172,6 +178,6 @@ export function dashboard(prefix) {
       draw();
       if (typeof detailTick === 'function') detailTick();
     },
-    clear() { endDictation();weather.leave();return local.clear(); },
+    clear() { endDictation();lan.cancel();weather.leave();return local.clear(); },
   };
 }

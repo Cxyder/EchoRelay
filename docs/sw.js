@@ -25,6 +25,7 @@ const shell = [
   'panel/dictation.js',
   'panel/editor.js',
   'panel/elements.js',
+  'panel/lan.js',
   'panel/limits.js',
   'panel/storage.js',
   'panel/usage-view.js',
