@@ -42,9 +42,13 @@ Usa l’icona con i cursori per aprire **Impostazioni**. Le quattro parentesi ap
 
 ## Verifica quanto dura
 
-1. Tieni aperta una sola scheda. Scegli **Prova schermo → 15 minuti → Avvia la prova**. Annota l’ora con un altro orologio.
-2. Lascia fermo lo Show. Se torna alla Home, annotalo prima di riaprire Silk. Tocca **Esito prova** per leggere l’ultimo riscontro. Una pagina nascosta non dimostra che il browser si sia chiuso.
-3. Se presente, prova **Tieni acceso** e ripeti. Il sistema può rifiutare o revocare la richiesta. Prova poi un’ora e infine otto ore. Le quattro prove precedenti restano nel browser quando la memoria è disponibile.
+Su un Echo Show 8 di terza generazione, Alexa ha mostrato di nuovo la Home dopo circa dieci minuti con **Tieni acceso** attivo. È un riscontro su un dispositivo. Il [blocco dello schermo](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) riguarda l’oscuramento. Amazon può comunque mettere in secondo piano Silk.
+
+1. Tieni aperta una sola scheda. Scegli **Prova schermo** o **Esito prova** e seleziona **15 minuti**. Per una misura senza traccia audio tocca **Prova normale**. Se vuoi provare **Tieni acceso**, attivalo prima di partire. Annota l’ora con un altro orologio.
+2. Se hai già visto tornare la Home, ripeti con le stesse impostazioni e tocca **Prova Silk**. Scegli un momento in cui non stai ascoltando musica o radio, perché il browser può occuparne il canale audio. Controlla che il pulsante in basso mostri **Silk** con il tempo trascorso. Lascia fermo lo Show. Guarda che cosa compare dopo dieci e quindici minuti.
+3. Se torna la Home, segna l’orario prima di riaprire Silk. Tocca **Esito prova**. Il pannello distingue pagina nascosta, interruzione, riapertura e problemi di riproduzione. Non può vedere la schermata di Amazon o sapere se il browser è stato chiuso. Se la prova riesce anche a vista, ripetila per un’ora e infine per otto ore. Le quattro prove precedenti restano nel browser quando la memoria è disponibile.
+
+**Come funziona Prova Silk.** È un esperimento facoltativo ispirato ad [altre esperienze su Echo Show](https://github.com/immichFrame/ImmichFrame/issues/476). Solo il tocco su **Prova Silk** avvia una traccia WAV di 16 secondi, generata in memoria e composta interamente da zeri. Si ripete fino alla durata scelta. Non scarica file audio, non apre il microfono e non modifica il volume. Non garantisce che Silk resti visibile. Per fermarla tocca il tempo trascorso e poi **Ferma prova e traccia**. Si arresta anche quando il browser segnala che la pagina è nascosta o sospesa. Se manca un avanzamento per otto secondi la prova segnala un problema. Nessun riavvio automatico.
 
 La misurazione si ferma se la pagina viene nascosta o sospesa, se l’orologio arretra o se mancano aggiornamenti per oltre 30 secondi. Durante la prova salva un punto di controllo ogni 15 secondi. Dopo un arresto improvviso il tempo indicato può essere inferiore a quello reale. Il pannello segnala se ha rilevato un tocco o un tasto. Un esito completo significa che non ha rilevato interruzioni. Controlla anche a vista. La prova non misura la voce o la durata di una sessione Alexa.
 

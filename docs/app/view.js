@@ -10,6 +10,10 @@ const titles = {
 };
 let previous;
 export function openSheet(name) {
+  if (name === 'report') {
+    clearTimeout(toast);
+    el('toast').hidden = true;
+  }
   if (el('overlay').hidden) previous = document.activeElement;
   for (const id of Object.keys(titles)) el(id).hidden = id !== name;
   say('heading', titles[name]);

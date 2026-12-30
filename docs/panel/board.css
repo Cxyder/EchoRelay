@@ -239,7 +239,7 @@
   #profiles button[aria-pressed=true], #detail .task[aria-pressed=true], .month-grid .today { outline:solid 2px Highlight; }
 }
 #report #elapsed { margin:0 0 .45rem; font-size:clamp(2rem,7.3vh,3rem); }
-#trial-choices { margin-top:.85rem; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:.3rem .6rem; }
+#trial-choices { margin-top:.4rem; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:.3rem .6rem; }
 #trial-choices select { padding:.65rem; min-height:46px; font:inherit; border:1px solid #728589; border-radius:.6rem; color:var(--paper); background:#18333d; }
 #sheet #wake-trial { margin-top:.4rem; }
 #trial-lock, #wake-trial { grid-column:1/-1; }
@@ -271,7 +271,7 @@
   .tile[data-type=weather] .metric-sub { font-size:.72rem; }
   .tile[data-type=weather] { grid-template-columns:30% minmax(0,1fr); }
 }
-#trial-choices { margin-top:.4rem; }
+#toast { pointer-events:none; }
 #reading { padding-bottom:.6rem; }
 #reading #elapsed { color:var(--mint); font-weight:500; letter-spacing:-.03em; }
 #sheet #details, #sheet #trial-advice { font-size:.94rem; }
@@ -287,5 +287,7 @@
 #trial.silk-active svg { display:none; }
 #trial.silk-active span { margin-left:0; }
 @media (max-width:355px) {
-  #sheet #trial-actions button { font-size:.92rem; }
+  #sheet #trial-actions button { font-size:.9rem; }
+  #sheet h2 { font-size:1.28rem; }
+  #sheet header { padding-block:.8rem; }
 }

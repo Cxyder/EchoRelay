@@ -40,4 +40,4 @@ For custom titles and time zones give the user the single profile object as JSON
 
 Use documented remaining-window data only. Account usage snapshots are private and expire. Never present a stale reading as a full quota or a manual figure as live. The 16-digit reading code is separate from the layout preset. See [the usage guide](docs/USAGE.it.md).
 
-A cached copy, a standalone window, a visible foreground page and voice routing are separate observations. Distinguish synthetic browser tests from a real Echo. Keep screen lock optional and avoid artificial taps, background playback and automatic relaunch.
+A cached copy, a standalone window, a visible foreground page and voice routing are separate observations. Distinguish synthetic browser tests from a real Echo. Keep screen lock optional and avoid artificial taps, background playback and automatic relaunch. The experimental Silk check may play only the local, zero-filled waveform after an explicit tap. Keep it bounded and stop it on exit, interruption or loss of visibility. Test both successful playback and denial. Do not start it on load or restore it from storage.

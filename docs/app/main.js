@@ -157,7 +157,7 @@ function tick(reason = '') {
     const fault = reason || (state.trial.silk ? silk.problem() : '');
     state.trial = observe(state.trial, now, fault);
     if (state.trial.reason || now - lastSaved >= 15000) save();
-    if (state.trial.silk && !document.hidden) {
+    if (state.trial.silk && !document.hidden && el('overlay').hidden) {
       if (state.trial.reason === 'blocked') notice('Traccia non avviata. Apri Esito prova.');
       if (state.trial.reason === 'media') notice('Traccia interrotta. Apri Esito prova.');
       if (state.trial.reason === 'complete') notice('Prova Silk conclusa. Traccia fermata.');

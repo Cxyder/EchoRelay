@@ -35,6 +35,8 @@ export async function sample(browser, url, width, height, mode = 'normal') {
     viewport: {width, height}, timezoneId: 'Europe/Rome', locale: 'it-IT', hasTouch: true,
   });
   ctx.on('request', request => {
+    if (mode === 'silk' && request.resourceType()==='media' && request.method()==='GET' &&
+        request.url().startsWith('blob:'+new URL(url).origin+'/')) return;
     if (mode === 'weather' && request.method() === 'GET' &&
         ['https://geocoding-api.open-meteo.com','https://api.open-meteo.com'].includes(new URL(request.url()).origin)) return;
     if (!request.url().startsWith(url) || request.method() !== 'GET' || /mic\.(html|css|js)/.test(request.url())) {
@@ -88,7 +90,7 @@ export async function sample(browser, url, width, height, mode = 'normal') {
       mock(window,'SpeechRecognition',undefined);
       mock(window,'webkitSpeechRecognition',undefined);
     }
-    if (test === 'supported') {
+    if (test === 'supported' || test === 'silk') {
       mock(navigator,'install',async () => ({}));
       mock(navigator,'wakeLock',{request:async type => {
         if (type !== 'screen') throw Error('Unexpected lock type');

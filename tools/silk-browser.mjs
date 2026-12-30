@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { sample, fits } from './panel-browser.mjs';
 
 export async function checkSilk(browser,url) {
-  const {ctx,page,tap,wait,screenshot,close,visit} = await sample(browser,url,960,600,'supported');
+  const {ctx,page,tap,wait,screenshot,close,visit} = await sample(browser,url,960,600,'silk');
   const still = async () => assert.equal(await page.locator('audio,video').count(),0);
   const moving = async () => page.waitForFunction(()=>{
     const a = document.querySelector('audio');
@@ -84,7 +84,7 @@ export async function checkSilk(browser,url) {
 }
 
 export async function checkSilkSize(browser,url,width,height) {
-  const {page,tap,wait,close,screenshot} = await sample(browser,url,width,height,'supported');
+  const {page,tap,wait,close,screenshot} = await sample(browser,url,width,height,'silk');
   await tap('start');
   await wait('storage-label','offline pronta');
   await tap('trial');

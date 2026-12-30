@@ -11,9 +11,15 @@
 1. Open Silk and enter [cxyder.github.io/echorelay](https://cxyder.github.io/echorelay/). The original site accepts [all capitalization variants](https://github.com/Cxyder/cxyder.github.io). On an older installation, [open the updater](https://cxyder.github.io/EchoRelay/apri.html) once online, after any running screen check.
 2. Tap **Avvia in locale** on first use. **Copia offline pronta** means that the browser verified the app files. Bookmark the final address `https://cxyder.github.io/EchoRelay/` to reopen the panel offline. Browser storage can be evicted. Installation and keeping Silk visible are separate capabilities.
 3. Switch from **Oggi** to **Personale**. Use the pencil to choose and rename widgets, move them, set the accent color or show seconds. Swipe across the tiles or use the arrows to switch groups of three. Your last page is remembered when storage is available.
-4. To check how long Silk stays in front, tap **Prova schermo**, choose 15 minutes, one hour or eight hours and start. Repeat with **Tieni acceso**, if available. Compare the saved observations with what you see on the real device. The browser or OS can [release the screen wake lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API).
+4. To check how long Silk stays in front, tap **Prova schermo**, choose 15 minutes and select **Prova normale**. Compare with **Tieni acceso** enabled if available. A [screen wake lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) can be revoked and cannot pin Silk in the foreground.
 
-A physical Echo Show 8 (3rd generation) displayed the previous panel and reported a complete browser cache. This is a user observation. It establishes neither a standalone installation nor an uninterrupted eight-hour session. The screenshots here are from Chromium.
+On one Echo Show 8 (3rd generation), the owner saw the Home screen return after about ten minutes with **Tieni acceso** enabled. This observation does not establish a fixed timeout or a browser shutdown. The screenshots here are from Chromium.
+
+### If the Home screen returns
+
+Keep the same settings, then select **Prova Silk** for 15 minutes. This optional experiment uses a silent WAV loop generated in memory, following [reports from other Echo users](https://github.com/immichFrame/ImmichFrame/issues/476). It may interrupt media playback. It starts only on a tap, needs no microphone and does not change the volume. It stops at the selected time, on a reported hide or freeze, or when you tap the elapsed time and choose **Ferma prova e traccia**. It never resumes automatically. Availability and results depend on the device.
+
+Check the physical display after ten and fifteen minutes. Reopen Silk if needed and read **Esito prova**. Try an hour and then eight hours only if the previous check passed on the actual device. A browser test cannot confirm that Alexa kept Silk in front.
 
 ## Build a personal page
 
@@ -129,6 +135,7 @@ The SQLite volume stores trial identifiers, pseudonymous correlation keys, timin
 ## Development
 
 - The browser app lives in `docs/app/`. The timer and trial model, device APIs, offline storage, view and controller are independent modules. Run `node tools/check-app.mjs` with Chrome to check touch, offline and fallback behavior. Increment the cache revision in `docs/sw.js` whenever a cached file changes. The worker installs a complete revision. A visit to `apri.html` or a manual update can activate it without clearing user data.
+- To check the local loop over real elapsed time, run `node tools/soak-silk.mjs` with Chrome. It takes about 15 minutes. It disconnects its own browser context after setup, checks playback across the ten-minute mark, then verifies automatic stop and offline reload. It cannot test the Amazon Home screen.
 - Widget views, configuration and device-local data are in `docs/panel/`. Run `node tools/check-widgets.mjs`. For a private static site run `node tools/pack-lan.mjs` once, then `node tools/check-lan.mjs`. The test only uses simulated, isolated inputs.
 - The [self-contained APL document](docs/widget/EchoRelay.json) can be uploaded directly to the Alexa widget editor. The [example metadata](docs/widget/manifest.json) belongs in the editor’s package manifest. Amazon creates the presentation template.
 - `src/model/` owns vocabulary, trial storage and evidence rules. `src/controller.mjs` routes requests. `src/view/` generates APL and speech. `src/http.mjs` checks identity, freshness and the Amazon signature before dispatch.
