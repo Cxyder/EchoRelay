@@ -1,4 +1,4 @@
-// Use a second, read-only checkout with the clock or first widget cache.
+// Use a second, read-only checkout with any of the first three caches.
 // Two versions share the same origin. No real Echo or personal data is used.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -8,17 +8,19 @@ import { server, sample, published } from './panel-browser.mjs';
 const previous = process.env.PREVIOUS_DOCS;
 assert.ok(previous && !published,'Set PREVIOUS_DOCS to the previous checkout, do not use --published.');
 const oldWorker = await readFile(previous + '/sw.js','utf8');
-const withWidgets = oldWorker.includes("prefix + '2'");
-assert.ok(withWidgets || oldWorker.includes("prefix + '1'"));
+const version = [1,2,3].find(n=>oldWorker.includes("prefix + '"+n+"'"));
+assert.ok(version);
+const withWidgets = version >= 2;
 let root = previous;
 const host = await server(()=>root);
 const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome'});
 try {
-  const {ctx,page,wait,visit,close,tap} = await sample(browser,host.url,960,600);
+  const {ctx,page,wait,visit,close,tap} = await sample(browser,host.url,960,600,'silk');
   await tap('start');
   await wait('storage-label','offline pronta');
   assert.equal(await page.locator('#profiles').count(),withWidgets ? 1 : 0);
-  assert.equal(await page.locator('#silk-trial').count(),0);
+  assert.equal(await page.locator('#silk-trial').count(),version === 3 ? 1 : 0);
+  assert.equal(await page.locator('#keep-silk').count(),0);
   if (withWidgets) {
     await tap('personal');
     await page.locator('#tiles [data-type="checklist"]').tap();
@@ -30,7 +32,8 @@ try {
   await tap('timer');
   await page.locator('[data-minutes="25"]').tap();
   await tap('trial');
-  await tap('start-trial');
+  await tap(version===3 ? 'silk-trial' : 'start-trial');
+  if (version===3) await page.waitForFunction(()=>document.querySelector('audio')?.currentTime>0);
   await tap('trial');
   await tap('start-trial');
   await tap('close');
@@ -57,11 +60,14 @@ try {
   await wait('clock','25:00');
   const names = await page.evaluate(()=>caches.keys());
   assert.equal(names.length,1);
-  assert.ok(names[0].endsWith('/3'));
+  assert.ok(names[0].endsWith('/4'));
+  await tap('settings');
+  assert.equal(await page.locator('#keep-silk').getAttribute('aria-checked'),'false');
+  await tap('close');
   if (withWidgets) await wait('tiles','Esempio da conservare');
   await tap('trial');
   await page.locator('#silk-trial').waitFor();
   assert.equal(await page.locator('audio,video').count(),0);
   await close();
-  console.log('Verified upgrade, timer, old trial, offline personal page and opt-in Silk button from cache',withWidgets ? 2 : 1);
+  console.log('Verified upgrade, timer, old trial, offline personal page and disabled continuous mode from cache',version);
 } finally { await browser.close();host.close(); }

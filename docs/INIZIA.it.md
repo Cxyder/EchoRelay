@@ -4,7 +4,7 @@
 
 ## Parti dallo Show
 
-1. Di’ **«Alexa, apri Silk»** e digita `cxyder.github.io/echorelay`. Sul sito originale puoi usare anche le maiuscole. Se avevi la versione con il solo orologio, termina prima la prova che vuoi conservare e apri [l’aggiornamento](https://cxyder.github.io/EchoRelay/apri.html) con Internet attivo. Non cancellare i dati di Silk.
+1. Di’ **«Alexa, apri Silk»** e digita `cxyder.github.io/echorelay`. Sul sito originale puoi usare anche le maiuscole. Se usi una versione precedente, termina prima la prova che vuoi conservare e apri [l’aggiornamento](https://cxyder.github.io/EchoRelay/apri.html) con Internet attivo. Non cancellare i dati di Silk.
 2. Quando vedi l’orologio sul lago, tocca **Avvia in locale**. Se avevi già attivato il pannello, trovi direttamente le schede **Oggi** e **Personale**. L’Echo esegue il codice nel browser. Per il primo accesso serve Internet. Puoi tenere il PC spento.
 3. Tocca la scritta in basso a destra per leggere cosa ha salvato il browser. Su uno schermo stretto la trovi sotto i pulsanti. Salva nei preferiti, se disponibili, l’indirizzo finale `https://cxyder.github.io/EchoRelay/`. L’indirizzo breve deve prima passare da un’altra pagina e può richiedere la rete.
 4. Se trovi **Installa app**, puoi chiedere al browser di aggiungere l’app web. Conferma nel riquadro di sistema se compare. Se il tasto manca, puoi usare il pannello in Silk. Avviarlo nel browser non installa software di sistema.
@@ -40,6 +40,15 @@ Usa l’icona con i cursori per aprire **Impostazioni**. Le quattro parentesi ap
 
 **Note e attività** restano nel browser. Su dispositivi con [riconoscimento italiano locale](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/processLocally) già disponibile appare **Detta in italiano**. Dopo il tocco puoi dettare una sola frase, per un massimo di 15 secondi. Controlla e salva. Un blocco del microfono può impedire il funzionamento. Non ci sono ascolto continuo o invio dell’audio a un assistente.
 
+## Silk sempre attivo
+
+1. Apri **Impostazioni** con l’icona dei cursori e attiva **Silk sempre attivo**. Se stai misurando la durata di una prova, concludila prima. L’interruttore è spento alla prima apertura, anche se hai già eseguito una prova Silk.
+2. Quando la traccia avanza, al posto del tasto delle prove compare **Silk attivo**. Toccalo per tornare alle impostazioni. Lì puoi controllare l’ora di avvio e se il browser ha concesso il blocco dello schermo.
+3. La preferenza resta in questo browser. Quando torni o riapri la pagina, EchoRelay prova a ripartire. Se vedi **Riprendi Silk**, toccalo una volta. Il browser può [richiedere un gesto](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay) o interrompere la riproduzione. Se non riesce a salvare la scelta, EchoRelay lo segnala.
+4. Per fermare la modalità continua spegni lo stesso interruttore. Tornano disponibili le prove a tempo e i risultati precedenti. Se avevi già attivato **Tieni acceso** a mano, la tua scelta separata rimane valida.
+
+La modalità continua ripete la stessa traccia di silenzio della prova, senza scadenza, e richiede di tenere acceso lo schermo. Può interrompere musica o radio. Non chiede il microfono e non modifica il volume. Quando il browser segnala che la pagina è nascosta o sospesa, la traccia si ferma. Se Alexa mostra la Home, EchoRelay non può riaprire Silk da solo. Un’eventuale interruzione del blocco dello schermo è distinta dallo stato della traccia.
+
 ## Verifica quanto dura
 
 Su un Echo Show 8 di terza generazione, Alexa ha mostrato di nuovo la Home dopo circa dieci minuti con **Tieni acceso** attivo. È un riscontro su un dispositivo. Il [blocco dello schermo](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) riguarda l’oscuramento. Amazon può comunque mettere in secondo piano Silk.
@@ -48,11 +57,11 @@ Su un Echo Show 8 di terza generazione, Alexa ha mostrato di nuovo la Home dopo 
 2. Se hai già visto tornare la Home, ripeti con le stesse impostazioni e tocca **Prova Silk**. Scegli un momento in cui non stai ascoltando musica o radio, perché il browser può occuparne il canale audio. Controlla che il pulsante in basso mostri **Silk** con il tempo trascorso. Lascia fermo lo Show. Guarda che cosa compare dopo dieci e quindici minuti.
 3. Se torna la Home, segna l’orario prima di riaprire Silk. Tocca **Esito prova**. Il pannello distingue pagina nascosta, interruzione, riapertura e problemi di riproduzione. Non può vedere la schermata di Amazon o sapere se il browser è stato chiuso. Se la prova riesce anche a vista, ripetila per un’ora e infine per otto ore. Le quattro prove precedenti restano nel browser quando la memoria è disponibile.
 
-**Come funziona Prova Silk.** È un esperimento facoltativo ispirato ad [altre esperienze su Echo Show](https://github.com/immichFrame/ImmichFrame/issues/476). Solo il tocco su **Prova Silk** avvia una traccia WAV di 16 secondi, generata in memoria e composta interamente da zeri. Si ripete fino alla durata scelta. Non scarica file audio, non apre il microfono e non modifica il volume. Non garantisce che Silk resti visibile. Per fermarla tocca il tempo trascorso e poi **Ferma prova e traccia**. Si arresta anche quando il browser segnala che la pagina è nascosta o sospesa. Se manca un avanzamento per otto secondi la prova segnala un problema. Nessun riavvio automatico.
+**Come funziona Prova Silk.** È un esperimento facoltativo ispirato ad [altre esperienze su Echo Show](https://github.com/immichFrame/ImmichFrame/issues/476). Nella prova a tempo il tocco su **Prova Silk** avvia una traccia WAV di 16 secondi, generata in memoria e composta interamente da zeri. Si ripete fino alla durata scelta. Non scarica file audio, non apre il microfono e non modifica il volume. Non garantisce che Silk resti visibile. Per fermarla tocca il tempo trascorso e poi **Ferma prova e traccia**. Si arresta anche quando il browser segnala che la pagina è nascosta o sospesa. Se manca un avanzamento per otto secondi la prova segnala un problema. Una prova a tempo non si riavvia da sola.
 
 La misurazione si ferma se la pagina viene nascosta o sospesa, se l’orologio arretra o se mancano aggiornamenti per oltre 30 secondi. Durante la prova salva un punto di controllo ogni 15 secondi. Dopo un arresto improvviso il tempo indicato può essere inferiore a quello reale. Il pannello segnala se ha rilevato un tocco o un tasto. Un esito completo significa che non ha rilevato interruzioni. Controlla anche a vista. La prova non misura la voce o la durata di una sessione Alexa.
 
-**Impostazioni → Cerca aggiornamenti** permette di verificare le nuove versioni. **Rimuovi dati locali** elimina anche liste, note, città, letture, timer, prove e file offline del pannello. Un’altra pagina sulla stessa origine può condividere la memoria del browser. Evita segreti e credenziali.
+**Impostazioni → Cerca aggiornamenti** permette di verificare le nuove versioni. **Rimuovi dati locali** elimina anche la preferenza di Silk, liste, note, città, letture, timer, prove e file offline del pannello. Un’altra pagina sulla stessa origine può condividere la memoria del browser. Evita segreti e credenziali.
 
 ## Il widget sulla Home
 

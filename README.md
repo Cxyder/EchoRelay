@@ -15,9 +15,15 @@
 
 On one Echo Show 8 (3rd generation), the owner saw the Home screen return after about ten minutes with **Tieni acceso** enabled. This observation does not establish a fixed timeout or a browser shutdown. The screenshots here are from Chromium.
 
+### Keep the dashboard running
+
+For everyday use, open **Impostazioni** (sliders) and turn on **Silk sempre attivo**. The switch is off by default. Once enabled, the dashboard requests a screen wake lock and repeats a locally generated silent track without a timer. It can interrupt other media. **Silk attivo** appears when playback advances. Tap it to check the start time, check the screen lock or turn the setting off. A manual screen lock requested separately is preserved.
+
+The browser remembers the choice locally. Playback stops when the page is hidden or frozen. On a return or reload it tries to resume if opted in. Use **Riprendi Silk** if [autoplay is blocked](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay). The page cannot bring itself back from Amazon Home. Turn the switch off to return to the timed checks and their saved results. [Instructions in Italian](docs/INIZIA.it.md#silk-sempre-attivo).
+
 ### If the Home screen returns
 
-Keep the same settings, then select **Prova Silk** for 15 minutes. This optional experiment uses a silent WAV loop generated in memory, following [reports from other Echo users](https://github.com/immichFrame/ImmichFrame/issues/476). It may interrupt media playback. It starts only on a tap, needs no microphone and does not change the volume. It stops at the selected time, on a reported hide or freeze, or when you tap the elapsed time and choose **Ferma prova e traccia**. It never resumes automatically. Availability and results depend on the device.
+Keep the same settings, then select **Prova Silk** for 15 minutes. This optional experiment uses a silent WAV loop generated in memory, following [reports from other Echo users](https://github.com/immichFrame/ImmichFrame/issues/476). It may interrupt media playback. It starts only on a tap, needs no microphone and does not change the volume. It stops at the selected time, on a reported hide or freeze, or when you tap the elapsed time and choose **Ferma prova e traccia**. The timed check never resumes automatically. Availability and results depend on the device.
 
 Check the physical display after ten and fifteen minutes. Reopen Silk if needed and read **Esito prova**. Try an hour and then eight hours only if the previous check passed on the actual device. A browser test cannot confirm that Alexa kept Silk in front.
 
@@ -135,7 +141,7 @@ The SQLite volume stores trial identifiers, pseudonymous correlation keys, timin
 ## Development
 
 - The browser app lives in `docs/app/`. The timer and trial model, device APIs, offline storage, view and controller are independent modules. Run `node tools/check-app.mjs` with Chrome to check touch, offline and fallback behavior. Increment the cache revision in `docs/sw.js` whenever a cached file changes. The worker installs a complete revision. A visit to `apri.html` or a manual update can activate it without clearing user data.
-- To check the local loop over real elapsed time, run `node tools/soak-silk.mjs` with Chrome. It takes about 15 minutes. It disconnects its own browser context after setup, checks playback across the ten-minute mark, then verifies automatic stop and offline reload. It cannot test the Amazon Home screen.
+- To check the local loop over real elapsed time, run `node tools/soak-silk.mjs` with Chrome. It takes about 15 minutes. It disconnects its own browser context after setup, checks playback across the ten-minute mark, then verifies automatic stop and offline reload. Run `node tools/soak-silk.mjs --continuous` for the untimed setting. This second check crosses the fifteen-minute mark and switches the mode off after sixteen minutes. Neither test can observe the Amazon Home screen.
 - Widget views, configuration and device-local data are in `docs/panel/`. Run `node tools/check-widgets.mjs`. For a private static site run `node tools/pack-lan.mjs` once, then `node tools/check-lan.mjs`. The test only uses simulated, isolated inputs.
 - The [self-contained APL document](docs/widget/EchoRelay.json) can be uploaded directly to the Alexa widget editor. The [example metadata](docs/widget/manifest.json) belongs in the editor’s package manifest. Amazon creates the presentation template.
 - `src/model/` owns vocabulary, trial storage and evidence rules. `src/controller.mjs` routes requests. `src/view/` generates APL and speech. `src/http.mjs` checks identity, freshness and the Amazon signature before dispatch.
