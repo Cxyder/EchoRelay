@@ -41,6 +41,9 @@ export async function sample(browser, url, width, height, mode = 'normal') {
       errors.push('Unexpected request ' + request.url());
     }
   });
+  ctx.on('response',response => {
+    if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + new URL(response.url()).pathname);
+  });
   ctx.on('page', page => {
     page.setDefaultTimeout(7500);
     page.on('pageerror', e => errors.push(e.message));

@@ -257,6 +257,6 @@
 @media (max-width: 659px) and (orientation:portrait) {
   #panel.with-tiles {
     background-image:linear-gradient(90deg,#0919288c,transparent 71%),
-      linear-gradient(180deg,#020e1a34,transparent 40%,#04161d99 61%,#04161de0),url('./lagoon.svg');
+      linear-gradient(180deg,#020e1a34,transparent 40%,#04161d99 61%,#04161de0),url('../lagoon.svg');
   }
 }

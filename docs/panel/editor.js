@@ -13,7 +13,13 @@ export function editLayout({box, initial, apply, reset, defaults}) {
   json.spellcheck = false;
   json.rows = 7;
   json.id = 'layout-json';
-  const dirty = () => { custom = true; note.textContent = ''; };
+  let pasted = false;
+  json.oninput = () => { pasted = true; };
+  const dirty = () => {
+    custom = true;
+    note.textContent = '';
+    if (!pasted && !json.closest('details')?.open) json.value = '';
+  };
   for (const [k,v] of Object.entries(accents)) colors.add(new Option(v,k));
   seconds.onchange = () => {dirty(); draft.seconds = seconds.checked;};
   colors.onchange = () => {dirty(); draft.accent = colors.value;};
@@ -70,10 +76,11 @@ export function editLayout({box, initial, apply, reset, defaults}) {
     try { json.value = JSON.stringify(layout(draft),null,2); }
     catch (e) {feedback.textContent = e.message;}
   }
-  transfer.ontoggle = () => {if (transfer.open && !json.value) exportConfig();};
+  transfer.ontoggle = () => {if (transfer.open && !pasted) exportConfig();};
   const copy = button('Copia JSON',async () => {
     try {
       json.value = JSON.stringify(layout(draft), null, 2);
+      pasted = false;
       await navigator.clipboard.writeText(json.value);
       feedback.textContent = 'Configurazione copiata.';
     } catch {
@@ -84,6 +91,7 @@ export function editLayout({box, initial, apply, reset, defaults}) {
   const preview = button('Carica bozza',()=>{
     try {
       draft = readLayout(json.value);
+      pasted = false;
       dirty();draw();
       feedback.textContent = 'Bozza caricata. Controllala, poi salva.';
     } catch (e) {feedback.textContent = e.message;}

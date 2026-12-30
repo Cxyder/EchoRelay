@@ -30,6 +30,7 @@ async function configure() {
   await page.getByRole('combobox',{name:'Colore'}).selectOption('peach');
   await page.getByLabel('Mostra i secondi').check();
   await page.locator('summary').click();
+  await page.waitForFunction(()=>document.querySelector('#layout-json').value.length > 1);
   const code=await page.locator('#layout-json').inputValue();
   const config=JSON.parse(code);
   assert.ok(!code.includes(task));
