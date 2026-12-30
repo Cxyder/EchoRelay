@@ -291,3 +291,45 @@
   #sheet h2 { font-size:1.28rem; }
   #sheet header { padding-block:.8rem; }
 }
+/* One touch target for the whole switch, including its label. */
+#sheet #silk-setting #keep-silk {
+  margin:0 0 .45rem;
+  padding:.25rem 0;
+  justify-content:space-between;
+  gap:1rem;
+  text-align:left;
+  min-height:50px;
+  background:transparent;
+  border:none;
+  border-radius:.4rem;
+  font-size:1.18rem;
+  letter-spacing:-.02em;
+}
+#sheet #keep-silk:disabled { cursor:default; }
+#keep-silk .lever {
+  display:block;
+  flex:0 0 3.25rem;
+  border:1px solid #91a7ad;
+  padding:.21rem;
+  border-radius:1rem;
+  background:#28424b;
+}
+#keep-silk .lever::before {
+  content:"";
+  display:block;
+  width:1.34rem;
+  height:1.34rem;
+  background:#e8f0f1;
+  border-radius:50%;
+}
+#keep-silk[aria-checked=true] .lever { background:var(--mint); border-color:var(--mint); }
+#keep-silk[aria-checked=true] .lever::before { margin-left:auto; background:#0b2725; }
+#sheet #silk-status { color:var(--mint); font-weight:550; }
+#silk-status:empty { display:none; }
+#silk-quick { color:var(--mint); border-color:var(--mint); }
+#sheet #silk-unsaved, #sheet #silk-status.retry, #silk-quick.retry { color:#ffd283; }
+#silk-quick.retry { border-color:#ffd283; }
+@media (forced-colors:active) {
+  #keep-silk .lever { border-color:ButtonText; }
+  #keep-silk .lever::before { background:ButtonText; forced-color-adjust:none; }
+}

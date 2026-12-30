@@ -80,6 +80,36 @@ export function showStorage(active, saved, mode) {
   el('retry').hidden = !active || !['partial', 'absent'].includes(mode);
 }
 
+export function showContinuous({enabled,durable,phase,since}, trialRunning, screen) {
+  const running = enabled && !trialRunning;
+  const retry = phase === 'blocked' || phase === 'paused' || phase === 'away';
+  const toggle = el('keep-silk');
+  toggle.disabled = trialRunning;
+  toggle.setAttribute('aria-checked',String(enabled));
+  el('silk-unsaved').hidden = durable;
+  el('wake-setting').hidden = running;
+  el('silk-resume').hidden = !running || !retry;
+  el('silk-quick').hidden = !running;
+  el('trial').hidden = running;
+  el('silk-quick').classList.toggle('retry',retry);
+  el('silk-status').classList.toggle('retry',retry);
+  const started = phase === 'playing';
+  say('silk-quick-label',retry ? 'Riprendi Silk' : started ? 'Silk attivo' : 'Avvio Silk…');
+  el('silk-quick').title = retry ? 'Riprendi Silk' : 'Impostazioni di Silk';
+  let message = '';
+  if (trialRunning) message = 'Disponibile al termine della prova in corso.';
+  else if (phase === 'away') message = 'In pausa finché il pannello resta nascosto.';
+  else if (phase === 'starting') message = 'Avvio della traccia…';
+  else if (phase === 'blocked') message = 'Avvio bloccato. Tocca Riprendi Silk per riprovare.';
+  else if (phase === 'paused') message = 'Riproduzione interrotta. Tocca Riprendi Silk.';
+  else if (started) {
+    const status = screen === 'on' ? 'Schermo acceso.' : screen === 'pending'
+      ? 'Richiesta schermo in corso.' : 'Schermo gestito dal dispositivo.';
+    message = 'Traccia attiva dalle ' + hour(since) + '. ' + status;
+  }
+  say('silk-status',message);
+}
+
 const verdicts = {
   hidden: 'Il browser ha nascosto la pagina.',
   gap: 'Oltre 30 secondi senza aggiornamenti.',

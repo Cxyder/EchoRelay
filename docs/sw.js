@@ -1,7 +1,7 @@
 // Opt-in cache. Keep this worker scoped to the EchoRelay directory on shared hosts.
 const base = new URL(self.registration.scope);
 const prefix = 'EchoRelay/' + encodeURIComponent(base.pathname) + '/';
-const name = prefix + '3';
+const name = prefix + '4';
 const shell = [
   './',
   'app.css',
@@ -12,6 +12,7 @@ const shell = [
   'images/app-large.png',
   'dashboard.json',
   'apri.html',
+  'app/continuous.js',
   'app/device.js',
   'app/main.js',
   'app/offline.js',

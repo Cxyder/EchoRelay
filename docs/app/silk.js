@@ -1,4 +1,4 @@
-// A bounded foreground experiment. Only the Silk button can start playback.
+// Shared foreground player. The caller owns consent, visibility and lifetime.
 // 16-bit signed PCM, mono, 8 kHz, 16 seconds. Every audio sample is zero.
 export function silentWave() {
   const size = 8000 * 2 * 16;
@@ -47,7 +47,7 @@ export function foregroundAudio(interrupt) {
       audio.onpause = audio.onended = audio.onerror = fail;
       audio.src = source;
       document.body.append(audio);
-      // Call play in the original tap. Never retry after a denial or a pause.
+      // Never force autoplay. Let the caller offer a real tap after a refusal.
       const playback = audio.play();
       if (playback) playback.catch(fail);
     } catch { interrupt('blocked'); }
@@ -66,5 +66,5 @@ export function foregroundAudio(interrupt) {
     }
     return now - session.advanced >= 8000 ? bad : '';
   }
-  return {begin,stop,problem};
+  return {begin,stop,problem, advancing:()=>Boolean(session && session.started)};
 }

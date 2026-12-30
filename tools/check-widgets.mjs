@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { fits, sample, server } from './panel-browser.mjs';
 import { encode, reading } from '../docs/panel/limits.js';
+import { continuousTest, blockedTest, continuousSize } from './continuous-browser.mjs';
 import { checkSilk, checkSilkSize } from './silk-browser.mjs';
 import { catalog } from '../docs/panel/config.js';
 
@@ -238,6 +239,8 @@ async function durationTest() {
 
 try {
   const cases = [configure, durationTest, dictationTest,
+    () => continuousTest(browser,host.url), () => blockedTest(browser,host.url),
+    ...[[320,568],[390,844],[800,480],[1280,800]].map(([w,h]) => () => continuousSize(browser,host.url,w,h)),
     () => checkSilk(browser,host.url), () => checkSilkSize(browser,host.url,320,568),
     () => checkSilkSize(browser,host.url,800,480), ...[[960,600],[1280,800],[800,480],[390,844],[320,568]]
     .map(([w,h]) => () => weatherAndLimits(w,h))];

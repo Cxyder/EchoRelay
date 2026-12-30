@@ -67,6 +67,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8V9"/></svg>
             <span id="timer-label">Timer</span>
           </button>
+          <button id="silk-quick" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>
+            <span id="silk-quick-label">Silk attivo</span>
+          </button>
           <button id="trial">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8m-4-3v3"/></svg>
             <span id="trial-label">Prova schermo</span>
@@ -93,13 +97,23 @@
       </header>
       <div id="detail" hidden></div>
       <div id="options" hidden>
+        <div class="slot" id="silk-setting">
+          <button type="button" id="keep-silk" role="switch" aria-checked="false" aria-describedby="silk-about silk-status">
+            <span>Silk sempre attivo</span>
+            <span class="lever" aria-hidden="true"></span>
+          </button>
+          <p id="silk-about">Ripete una traccia silenziosa e chiede di tenere acceso lo schermo. Prova a ripartire quando torni. Può interrompere musica o radio.</p>
+          <p id="silk-status" role="status"></p>
+          <p id="silk-unsaved" hidden>Impossibile salvare la scelta. Verificala alla prossima apertura.</p>
+          <button id="silk-resume" class="primary" hidden>Riprendi Silk</button>
+        </div>
         <div class="slot">
           <h3>App web</h3>
           <p id="install-info" role="status"></p>
           <button id="install" class="primary" hidden>Installa app</button>
           <a class="link" href="./widget/">Aggiungi il widget Alexa <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="slot">
+        <div class="slot" id="wake-setting">
           <h3>Schermo acceso</h3>
           <p id="awake-info" role="status"></p>
           <button id="wake" hidden>Tieni acceso</button>
@@ -151,7 +165,7 @@
         <div id="past"></div>
       </div>
       <div id="confirm" hidden>
-        <p>Rimuovi da questo browser tutti i dati di EchoRelay, compresi widget personali, timer, prove e file offline? Un’eventuale icona dell’app va rimossa dal menu del dispositivo.</p>
+        <p>Rimuovi da questo browser tutti i dati di EchoRelay, compresi widget personali, modalità Silk, timer, prove e file offline? Un’eventuale icona dell’app va rimossa dal menu del dispositivo.</p>
         <button id="keep" class="primary">Annulla</button>
         <button id="erase" class="danger">Rimuovi dati</button>
         <p id="reset-info" role="status"></p>

@@ -55,22 +55,28 @@ export function installation(update) {
 }
 
 export function screenLock(update) {
-  let wanted = false;
+  let manual = false;
+  let silk = false;
   let lock = null;
   let pending = false;
+  let generation = 0;
   const capable = Boolean(navigator.wakeLock && navigator.wakeLock.request);
-  const status = () => ({capable,wanted,pending,held:Boolean(lock && !lock.released)});
+  const wantsScreen = () => manual || silk;
+  const status = () => ({capable,wanted:wantsScreen(),pending,held:Boolean(lock && !lock.released)});
   const show = text => update({...status(),text});
 
   async function acquire() {
-    if (!wanted || lock || pending || document.hidden) return;
+    if (!capable || !wantsScreen() || lock || pending || document.hidden) return;
+    const id = ++generation;
     pending = true;
     show('Richiesta in corso…');
     try {
       const current = await navigator.wakeLock.request('screen');
-      if (!wanted || document.hidden || current.released) {
+      // A late result cannot revive a disabled setting or own a newer request.
+      if (id !== generation || !wantsScreen() || document.hidden || current.released) {
         if (!current.released) await current.release();
-        if (!document.hidden) wanted = false;
+        if (id !== generation) return;
+        if (!document.hidden) manual = false;
         show('Schermo gestito dal dispositivo.');
         return;
       }
@@ -78,36 +84,52 @@ export function screenLock(update) {
       current.addEventListener('release', () => {
         if (lock !== current) return;
         lock = null;
-        if (!document.hidden) wanted = false;
-        show(wanted ? 'In pausa mentre la pagina è nascosta.' : 'Il dispositivo ha rilasciato lo schermo.');
+        if (!document.hidden) manual = false;
+        show(document.hidden ? 'In pausa mentre la pagina è nascosta.' : 'Il dispositivo ha rilasciato lo schermo.');
       }, {once:true});
       show('Richiesta accettata. Il sistema può interromperla.');
     } catch {
-      wanted = false;
+      if (id !== generation) return;
+      manual = false;
       show('Il browser ha rifiutato la richiesta.');
     } finally {
-      pending = false;
-      update(status());
+      if (id === generation) {
+        pending = false;
+        update(status());
+      }
     }
   }
 
-  async function release() {
-    wanted = false;
+  async function drop() {
+    const id = ++generation;
+    pending = false;
     const previous = lock;
-    if (previous) {
-      try { await previous.release(); }
-      catch { show('Rilascio non confermato. Chiudi la pagina.'); return; }
-      lock = null;
-    }
+    lock = null;
     show(capable ? 'Schermo gestito dal dispositivo.' : 'Funzione non disponibile nel browser.');
+    if (previous && !previous.released) {
+      try { await previous.release(); }
+      catch { if (id === generation) show('Rilascio non confermato. Chiudi la pagina.'); }
+    }
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && wanted) acquire(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && manual) acquire(); });
   show(capable ? 'Il sistema può tornare alla schermata Home.' : 'Funzione non disponibile nel browser.');
   return {
-    release,
+    release() {
+      manual = false;
+      silk = false;
+      return drop();
+    },
     toggle() {
-      if (wanted) return release();
-      if (capable) { wanted = true; return acquire(); }
+      if (!capable || silk) return;
+      manual = !manual;
+      return manual ? acquire() : drop();
+    },
+    forSilk(value) {
+      if (!capable || silk === value) return;
+      silk = value;
+      if (silk) return acquire();
+      if (!manual) return drop();
+      update(status());
     },
   };
 }

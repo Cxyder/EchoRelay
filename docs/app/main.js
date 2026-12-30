@@ -1,8 +1,9 @@
+import { continuousSilk, silkPreference } from './continuous.js';
 import { foregroundAudio } from './silk.js';
 import { boundedUpdate } from './update.js';
 import { dashboard } from '../panel/controller.js';
 import { localData, observe, start, recordLock } from './state.js';
-import { closeSheet, el, notice, openSheet, paint, say, showStorage, showHistory } from './view.js';
+import { closeSheet, el, notice, openSheet, paint, say, showStorage, showHistory, showContinuous } from './view.js';
 import { fullscreen, installation, screenLock } from './device.js';
 import { dataKey, forgetOffline, offline } from './offline.js';
 
@@ -52,7 +53,16 @@ const install = installation((status, offer) => {
   el('offer').hidden = !offer;
 });
 let wakeState = 'unknown';
+let requestingScreen = false;
+let waitingPreference = false;
+let continuous;
+const preference = silkPreference(dataKey + '/silk');
+const testing = () => Boolean(state.trial && !state.trial.reason);
+function refreshSilk() {
+  if (continuous) showContinuous(continuous.state(),testing(),requestingScreen ? 'pending' : wakeState);
+}
 const wake = screenLock(({ capable, wanted, pending, held, text }) => {
+  requestingScreen = pending;
   if (!pending) {
     wakeState = !capable ? 'unsupported' : held ? 'on' : 'off';
     const trial = recordLock(state.trial,wakeState);
@@ -70,15 +80,33 @@ const wake = screenLock(({ capable, wanted, pending, held, text }) => {
   el('wake').setAttribute('aria-pressed', String(wanted));
   say('wake', wanted ? 'Lascia spegnere lo schermo' : 'Tieni acceso');
   if (text) say('awake-info', text);
+  refreshSilk();
 });
+
+continuous = continuousSilk({
+  preference, wake, notify:refreshSilk,
+  visible:()=>active && !document.hidden && !testing(),
+});
+el('keep-silk').onclick = () => {
+  if (testing()) return;
+  if (!active) launch();
+  continuous.set(!continuous.state().enabled);
+};
+el('silk-resume').onclick = continuous.retry;
+el('silk-quick').onclick = () => {
+  const phase = continuous.state().phase;
+  if (phase === 'blocked' || phase === 'paused') continuous.retry();
+  else openSettings();
+};
 
 fullscreen(el('full'), notice);
 el('start').onclick = launch;
 el('start').disabled = false;
-el('settings').onclick = el('storage').onclick = () => {
+function openSettings() {
   openSheet('options');
   if (mode !== 'loading') refresh();
-};
+}
+el('settings').onclick = el('storage').onclick = openSettings;
 el('install').onclick = el('offer').onclick = () => {
   if (!active) launch();
   openSheet('options');
@@ -112,7 +140,9 @@ function reset() {
   board.show(false);
   saved = false;
   state = empty();
+  waitingPreference = false;
   mode = 'absent';
+  continuous.set(false,false);
   wake.release();
   showStorage(active, saved, mode);
   paint(state, Date.now());
@@ -121,11 +151,13 @@ function reset() {
 el('erase').onclick = async () => {
   el('erase').disabled = true;
   if (state.trial && !state.trial.reason) tick('stop');
+  continuous.set(false);
+  const preferenceCleared = continuous.state().durable;
   const cleared = record.remove();
   const personalCleared = board.clear();
   const removed = await forgetOffline();
   el('erase').disabled = false;
-  if (!removed || ((!cleared || !personalCleared) && saved)) {
+  if (!removed || ((!cleared || !personalCleared || !preferenceCleared) && saved)) {
     say('reset-info', 'Rimozione incompleta. Chiudi le altre schede del pannello e riprova.');
     return;
   }
@@ -153,7 +185,8 @@ for (const button of document.querySelectorAll('[data-minutes]')) {
 
 function tick(reason = '') {
   const now = Date.now();
-  if (state.trial && !state.trial.reason) {
+  const measuring = testing();
+  if (measuring) {
     const fault = reason || (state.trial.silk ? silk.problem() : '');
     state.trial = observe(state.trial, now, fault);
     if (state.trial.reason || now - lastSaved >= 15000) save();
@@ -163,7 +196,16 @@ function tick(reason = '') {
       if (state.trial.reason === 'complete') notice('Prova Silk conclusa. Traccia fermata.');
     }
   }
-  if (!state.trial || state.trial.reason) silk.stop();
+  if (!testing()) silk.stop();
+  if (reason === 'hidden' || reason === 'freeze') continuous.suspend();
+  else continuous.tick();
+  if (measuring && !testing()) {
+    refreshSilk();
+    if (waitingPreference) {
+      waitingPreference = false;
+      continuous.restore();
+    }
+  }
   board.tick(now);
   paint(state, now);
 }
@@ -179,9 +221,11 @@ function runTrial(useSilk) {
     if (!useSilk) tick('stop');
     return;
   }
+  if (continuous.state().enabled) return;
   if (state.trial) state.history = [state.trial,...(state.history || [])].slice(0,4);
   state.trial = start(Date.now(),Number(el('length').value),wakeState,useSilk);
-  // A media session only starts from this explicit button, never from saved state.
+  refreshSilk();
+  // Timed tests always require a separate explicit tap.
   if (useSilk) silk.begin();
   save();
   tick();
@@ -202,23 +246,38 @@ document.addEventListener('keydown',interaction,true);
 document.addEventListener('freeze',()=>tick('freeze'));
 document.addEventListener('visibilitychange', () => {
   tick(document.hidden ? 'hidden' : '');
-  if (!document.hidden && active && mode !== 'loading') refresh();
+  if (!document.hidden && active) {
+    continuous.resume();
+    if (mode !== 'loading') refresh();
+  }
 });
 window.addEventListener('pagehide', () => tick('hidden'));
-window.addEventListener('pageshow', event => { if (event.persisted) tick('hidden'); });
+document.addEventListener('resume',continuous.resume);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    if (testing()) tick('hidden');
+    continuous.resume();
+  }
+});
 window.addEventListener('storage', event => {
+  if (event.key === preference.key) {
+    if (testing()) waitingPreference = true;
+    else if (active) continuous.restore();
+    return;
+  }
   if (event.key !== dataKey && event.key !== null) return;
   if (!event.newValue) {
     reset();
     closeSheet();
   } else if (active && state.trial && !state.trial.reason) {
-    state.trial = observe(state.trial, Date.now(), 'reload');
-    tick();
+    tick('reload');
   }
 });
 
 showStorage(active, saved, mode);
 board.show(active);
+if (active) continuous.restore();
+else refreshSilk();
 paint(state, Date.now());
 if (active) refresh();
 setInterval(() => tick(), 1000);
