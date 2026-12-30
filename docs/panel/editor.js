@@ -1,10 +1,37 @@
-import { accents, catalog, layout, readLayout } from './config.js';
+import { accents, catalog, layout, readLayout, preset, codeFor } from './config.js';
 import { button, entry, field, line, node, control, message, icon } from './elements.js';
 
 export function editLayout({box, initial, apply, reset, defaults}) {
   let draft = layout(initial);
   let custom = true;
   const note = message();
+  const quick = node('details','preset');
+  const short = field('text','',13);
+  short.autocomplete = 'off';
+  short.inputMode = 'numeric';
+  short.placeholder = 'Es. 10123';
+  short.id = 'layout-code';
+  const explain = message();
+  quick.append(node('summary','','Codice disposizione'),entry('Codice breve dell’assistente',short),
+    node('p','source','Modifica ordine, colore e secondi. Ripristina nomi e fuso orario standard. I tuoi dati restano qui.'),
+    button('Mostra anteprima',()=>{
+      try {
+        draft = preset(short.value);
+        dirty();
+        pasted = false;
+        json.value = '';
+        draw();
+        quick.open = false;
+        note.textContent = 'Anteprima caricata. Salva per applicarla.';
+      } catch (e) { explain.textContent = e.message; }
+    }),explain);
+  quick.ontoggle = () => {
+    if (!quick.open) return;
+    try {
+      const code = codeFor(draft);
+      explain.textContent = code ? 'Codice attuale · ' + code : 'Per conservare i nomi personalizzati usa il JSON.';
+    } catch (e) {explain.textContent=e.message;}
+  };
   const options = node('div','editors');
   const choices = node('div','add-choices');
   const colors = node('select');
@@ -104,7 +131,7 @@ export function editLayout({box, initial, apply, reset, defaults}) {
       if (custom) apply(layout(draft)); else reset();
     } catch (e) { note.textContent = e.message; }
   },'primary');
-  box.append(node('p','source','Le modifiche restano in questo browser. Chi usa lo schermo può leggere la pagina personale.'),
+  box.append(node('p','source','Le modifiche restano in questo browser. Chi usa lo schermo può leggere la pagina personale.'),quick,
     node('h3','','In ordine di visualizzazione'),options,
     node('p','source','Tre widget per schermata. Nasconderli conserva i dati.'),
     node('h3','','Aggiungi'),choices,

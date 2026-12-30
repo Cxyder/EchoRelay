@@ -66,6 +66,28 @@ export async function sample(browser, url, width, height, mode = 'normal') {
       mock(document,'fullscreenEnabled',false);
       Object.defineProperty(window, 'localStorage', { get() {throw new DOMException('Denied','SecurityError');} });
     }
+    if (test === 'speech') {
+      window.localSpeechCalls = 0;
+      window.localStops = 0;
+      class LocalRecognizer {
+        get processLocally() { return this.local; }
+        set processLocally(flag) { this.local=flag; }
+        static async available(opts) {
+          if (!opts.processLocally || opts.langs[0] !== 'it-IT') return 'unavailable';
+          return 'available';
+        }
+        start() {
+          if (this.processLocally !== true || this.lang !== 'it-IT' || this.continuous) throw Error('Wrong dictation mode');
+          window.localSpeechCalls++;
+          window.dictationSession = this;
+        }
+        abort() {window.localStops++;}
+      }
+      mock(window,'SpeechRecognition', LocalRecognizer);
+    } else {
+      mock(window,'SpeechRecognition',undefined);
+      mock(window,'webkitSpeechRecognition',undefined);
+    }
     if (test === 'supported') {
       mock(navigator,'install',async () => ({}));
       mock(navigator,'wakeLock',{request:async type => {

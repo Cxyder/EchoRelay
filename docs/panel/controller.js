@@ -1,3 +1,4 @@
+import { endDictation } from './dictation.js';
 import { defaults, fallback } from './config.js';
 import { privateStore } from './storage.js';
 import { climate } from './climate.js';
@@ -44,6 +45,7 @@ export function dashboard(prefix) {
   }
   el('sheet').addEventListener('panel-close',()=>{
     detailTick = null;
+    endDictation();
     weather.leave();
     box.replaceChildren();
   });
@@ -170,6 +172,6 @@ export function dashboard(prefix) {
       draw();
       if (typeof detailTick === 'function') detailTick();
     },
-    clear() { weather.leave();return local.clear(); },
+    clear() { endDictation();weather.leave();return local.clear(); },
   };
 }

@@ -25,11 +25,16 @@ async function configure() {
   await tap('close');
   await wait('tiles','Tutto fatto');
   await tap('manage');
+  await page.locator('.preset summary').click();
+  await page.locator('#layout-code').fill('30213');
+  await hit(page,'Mostra anteprima');
+  assert.equal(await page.getByLabel('Titolo 1').inputValue(),'Limiti AI');
+  await hit(page,'Ripristina disposizione del progetto');
   await hit(page,'Sposta su Da fare');
   await hit(page,'+ Nota');
   await page.getByRole('combobox',{name:'Colore'}).selectOption('peach');
   await page.getByLabel('Mostra i secondi').check();
-  await page.locator('summary').click();
+  await page.locator('details:not(.preset) summary').click();
   await page.waitForFunction(()=>document.querySelector('#layout-json').value.length > 1);
   const code=await page.locator('#layout-json').inputValue();
   const config=JSON.parse(code);
@@ -37,7 +42,7 @@ async function configure() {
   assert.deepEqual(config.widgets.map(i=>i.type),['weather','checklist','usage','note']);
   await page.locator('#layout-json').fill('{"widgets":[]}');
   await hit(page,'Carica bozza');
-  assert.match(await page.locator('details .feedback').innerText(),/Colore/);
+  assert.match(await page.locator('details:not(.preset) .feedback').innerText(),/Colore/);
   const title='<i>Promemoria</i>';
   config.widgets[1].title=title;
   await page.locator('#layout-json').fill(JSON.stringify(config));
@@ -61,7 +66,7 @@ async function configure() {
   await wait('tiles','Nota di prova');
   await screenshot('custom');
   await tap('manage');
-  await page.locator('summary').click();
+  await page.locator('details:not(.preset) summary').click();
   const custom = JSON.stringify({accent:'mint',seconds:false,widgets:catalog});
   await page.locator('#layout-json').fill(custom);
   await hit(page,'Carica bozza');
@@ -179,6 +184,30 @@ async function weatherAndLimits(w,h) {
   console.log('Verified user opt-in and offline expiry with synthetic weather and quota data',w,h);
 }
 
+async function dictationTest() {
+  const {page,close,tap,wait} = await sample(browser,host.url,960,600,'speech');
+  await tap('start');
+  await wait('storage-label','offline pronta');
+  await tap('personal');
+  await page.locator(tile('checklist')).tap();
+  const field = page.getByLabel('Nuova attività');
+  await page.getByText('Detta in italiano',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>window.localSpeechCalls),0);
+  await hit(page,'Detta in italiano');
+  await page.evaluate(()=>window.dictationSession.onerror({error:'not-allowed'}));
+  await wait('detail','microfono non è accessibile');
+  await hit(page,'Detta in italiano');
+  await page.evaluate(()=>window.dictationSession.onresult({results:[[{transcript:'Una frase di prova'}]]}));
+  assert.equal(await field.inputValue(),'Una frase di prova');
+  assert.equal(await page.locator('#detail .task').count(),0);
+  await hit(page,'Detta in italiano');
+  await tap('close');
+  assert.equal(await page.evaluate(()=>window.localStops),3);
+  assert.doesNotMatch(await page.locator('#tiles').innerText(),/Una frase di prova/);
+  await close();
+  console.log('Verified opt-in device-only dictation with simulated permission denial and a synthetic result.');
+}
+
 async function durationTest() {
   const {page,close,tap,start,visit,wait,screenshot} = await sample(browser,host.url,960,600,'supported');
   await tap('start');
@@ -207,7 +236,7 @@ async function durationTest() {
 }
 
 try {
-  const cases = [configure, durationTest, ...[[960,600],[1280,800],[800,480],[390,844],[320,568]]
+  const cases = [configure, durationTest, dictationTest, ...[[960,600],[1280,800],[800,480],[390,844],[320,568]]
     .map(([w,h]) => () => weatherAndLimits(w,h))];
   const errors = [];
   for (let i=0;i<cases.length;i+=3) {

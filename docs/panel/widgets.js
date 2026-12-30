@@ -1,5 +1,6 @@
 import { button, control, entry, external, field, formatTime, line, message, node, values } from './elements.js';
 import { dayNumber, localDay, MAX_ITEMS, safeLink } from './storage.js';
+import { dictation } from './dictation.js';
 import { weatherFace } from './climate.js';
 import { usageFace, usageDetail } from './usage-view.js';
 
@@ -84,7 +85,7 @@ function checklist({store,box,update}) {
     input.focus();
   }
   input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) {e.preventDefault();add();} };
-  box.append(entry('Nuova attività',input),button('Aggiungi',add,'primary'),feedback,list);
+  box.append(entry('Nuova attività',input),dictation(input),button('Aggiungi',add,'primary'),feedback,list);
   draw();
 }
 function listFace({value}) {
@@ -96,7 +97,7 @@ function listFace({value}) {
 function note({value,box,update,close}) {
   const input = field('textarea',value,900);
   input.rows = 7;
-  box.append(entry('Nota per questo schermo',input),button('Salva nota',()=>{
+  box.append(entry('Nota per questo schermo',input),dictation(input),button('Salva nota',()=>{
     update(input.value.trim());close();
   },'primary'));
 }

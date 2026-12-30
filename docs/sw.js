@@ -22,6 +22,7 @@ const shell = [
   'panel/climate.js',
   'panel/config.js',
   'panel/controller.js',
+  'panel/dictation.js',
   'panel/editor.js',
   'panel/elements.js',
   'panel/limits.js',

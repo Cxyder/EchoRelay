@@ -260,3 +260,14 @@
       linear-gradient(180deg,#020e1a34,transparent 40%,#04161d99 61%,#04161de0),url('../lagoon.svg');
   }
 }
+.tile[data-type=checklist] .metric-value, .tile[data-type=note] .metric-value {
+  font-size:clamp(1.02rem,1.98vw,1.45rem);
+}
+#detail input::placeholder { color:#b0c1c6; opacity:1; }
+#detail .preset { margin-top:.8rem; }
+#detail .preset summary { padding:.74rem 0; }
+#detail .preset + h3 { margin-top:.75rem; }
+@media (max-width: 380px) {
+  .tile[data-type=weather] .metric-sub { font-size:.72rem; }
+  .tile[data-type=weather] { grid-template-columns:30% minmax(0,1fr); }
+}

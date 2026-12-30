@@ -79,3 +79,22 @@ export async function defaults() {
   finally { clearTimeout(timeout); }
   return { ...fallback(), fallback:true };
 }
+
+// Keep these digit assignments stable. Short codes describe a preset only.
+// No city, reading, list entry, deadline or other saved content is encoded.
+const colors = ['mint','peach','ice','lilac'];
+const kinds = ['weather','usage','checklist','note','calendar','world','counter','links','countdown'];
+export function preset(code) {
+  const clean = code.replace(/[ -]/g,'');
+  if (!/^[1-4][01][1-9]{1,9}$/.test(clean)) throw Error('Controlla il codice della disposizione.');
+  const widgets = Array.from(clean.slice(2), n => catalog.find(w => w.type === kinds[Number(n)-1]));
+  return layout({accent:colors[Number(clean[0])-1],seconds:clean[1]==='1',widgets});
+}
+
+export function codeFor(config) {
+  const value = layout(config);
+  const items = value.widgets.map(w=>kinds.indexOf(w.type)+1);
+  if (items.includes(0) || new Set(items).size !== items.length || !colors.includes(value.accent)) return null;
+  const code = String(colors.indexOf(value.accent)+1) + (value.seconds?'1':'0') + items.join('');
+  return JSON.stringify(preset(code)) === JSON.stringify(value) ? code : null;
+}

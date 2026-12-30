@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { observe, readTrial, start, recordLock } from '../docs/app/state.js';
-import { dashboard, layout, catalog, readLayout, accents, homeTypes } from '../docs/panel/config.js';
+import { dashboard, layout, catalog, readLayout, accents, homeTypes, preset, codeFor } from '../docs/panel/config.js';
 import { savedReadings, reading, encode, decode, isExpired, fromClaude, fromCodex } from '../docs/panel/limits.js';
 import { normalize, savedWeather, location, sky } from '../docs/panel/weather.js';
 import { dayNumber, safeLink } from '../docs/panel/storage.js';
@@ -125,4 +125,17 @@ test('screen check preserves old measurements and compares requested lengths and
   assert.equal(recordLock(start(now,15,'off'),'on').wake,'mixed');
   assert.equal(observe(start(now,15,'on'),now+2000,'freeze').reason,'freeze');
   assert.throws(()=>start(now,30));
+});
+
+test('short layout codes represent only built-in settings and never private contents',()=>{
+  assert.equal(codeFor(config.personal),'10123');
+  assert.deepEqual(preset('10 1-2-3'),config.personal);
+  assert.equal(codeFor(preset('311294')),'311294');
+  assert.deepEqual(preset('10123456789').widgets,catalog);
+  for (const invalid of ['','9','4111','000','10','19234','1090','https://example.com/']) {
+    assert.throws(()=>preset(invalid));
+  }
+  const named = preset('1017');
+  named.widgets[0].title = 'My private title';
+  assert.equal(codeFor(named),null);
 });
