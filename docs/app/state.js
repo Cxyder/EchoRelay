@@ -2,13 +2,13 @@
 export const TARGET = 8 * 60 * 60 * 1000;
 const GAP = 30_000;
 const finiteDate = n => Number.isSafeInteger(n) && n > 0;
-const reasons = ['hidden', 'gap', 'clock', 'reload', 'stop', 'complete', 'freeze'];
+const reasons = ['hidden', 'gap', 'clock', 'reload', 'stop', 'complete', 'freeze', 'media', 'blocked'];
 
 const durations = [15,60,480];
 const locks = ['unknown','off','on','lost','mixed','unsupported'];
-export function start(now, minutes = 480, wake = 'unknown') {
+export function start(now, minutes = 480, wake = 'unknown', silk = false) {
   if (!durations.includes(minutes) || !locks.includes(wake)) throw Error('Invalid trial options');
-  return { start:now, last:now, reason:'', minutes, wake, touched:false };
+  return { start:now, last:now, reason:'', minutes, wake, touched:false, ...(silk ? {silk:true} : {}) };
 }
 
 export function recordLock(trial, state) {
@@ -39,7 +39,10 @@ export function readTrial(value) {
   if (reason && !reasons.includes(reason)) return null;
   if ((reason === 'complete') !== (last - start >= target)) return null;
   const wake = locks.includes(value.wake) ? value.wake : 'unknown';
-  return {start,last,reason:reason || 'reload',minutes,wake,touched:value.touched === true};
+  const silk = value.silk === true;
+  if (!silk && (reason === 'media' || reason === 'blocked')) return null;
+  return {start,last,reason:reason || 'reload',minutes,wake,touched:value.touched === true,
+    ...(silk ? {silk:true} : {})};
 }
 
 export function readState(raw) {

@@ -84,6 +84,8 @@ const verdicts = {
   stop: 'Prova interrotta da te.',
   complete: 'Nessuna interruzione rilevata.',
   freeze: 'Il browser ha sospeso la pagina.',
+  blocked: 'Il browser non ha avviato la traccia silenziosa.',
+  media: 'La traccia si è fermata prima della fine.',
   '': 'Prova in corso.',
 };
 const locks = {
@@ -92,7 +94,7 @@ const locks = {
 };
 function trialSummary(t) {
   const target = t.minutes === 480 ? '8 ore' : t.minutes === 60 ? '1 ora' : '15 min';
-  return target + ' · ' + locks[t.wake] + (t.touched ? ' · Interazione rilevata' : '');
+  return (t.silk ? 'Silk · ' : '') + target + ' · ' + locks[t.wake] + (t.touched ? ' · Interazione rilevata' : '');
 }
 export function showHistory(trials = []) {
   const past = el('past');
@@ -112,15 +114,19 @@ export function showHistory(trials = []) {
 function showTrial(trial) {
   const running = trial && !trial.reason;
   const time = trial ? duration(trial.last - trial.start) : '00:00:00';
-  say('trial-label', running ? time : trial ? 'Esito prova' : 'Prova schermo');
+  say('trial-label', running ? (trial.silk ? 'Silk · ' : '') + time : trial ? 'Esito prova' : 'Prova schermo');
+  el('trial').classList.toggle('silk-active', Boolean(running && trial.silk));
   if (el('report').hidden) return;
+  el('reading').hidden = !trial;
   el('trial-choices').hidden = Boolean(running);
+  el('silk-trial').hidden = Boolean(running);
+  el('trial-actions').classList.toggle('running',Boolean(running));
   say('elapsed', time);
-  say('verdict', trial ? verdicts[trial.reason] : 'Quanto resta aperto il pannello?');
+  say('verdict', trial ? verdicts[trial.reason] : '');
   say('details', trial
     ? trialSummary(trial) + '. Inizio ' + hour(trial.start) + '. Ultimo riscontro ' + new Date(trial.last).toTimeString().slice(0,8) + '.'
-    : 'Prova prima per 15 minuti. Poi confronta il tempo con e senza la richiesta di tenere acceso lo schermo.');
-  say('start-trial', running ? 'Interrompi prova' : trial ? 'Nuova prova' : 'Avvia la prova');
+    : '');
+  say('start-trial', running ? (trial.silk ? 'Ferma prova e traccia' : 'Interrompi prova') : 'Prova normale');
 }
 
 const date = new Intl.DateTimeFormat('it-IT', { weekday: 'long', month: 'long', day: 'numeric' });

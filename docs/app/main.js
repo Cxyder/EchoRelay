@@ -1,3 +1,4 @@
+import { foregroundAudio } from './silk.js';
 import { boundedUpdate } from './update.js';
 import { dashboard } from '../panel/controller.js';
 import { localData, observe, start, recordLock } from './state.js';
@@ -5,6 +6,7 @@ import { closeSheet, el, notice, openSheet, paint, say, showStorage, showHistory
 import { fullscreen, installation, screenLock } from './device.js';
 import { dataKey, forgetOffline, offline } from './offline.js';
 
+const silk = foregroundAudio(reason => tick(reason));
 const record = localData(dataKey);
 const board = dashboard(dataKey + '/personal/');
 const empty = () => ({ deadline: 0, trial: null });
@@ -59,7 +61,8 @@ const wake = screenLock(({ capable, wanted, pending, held, text }) => {
   el('wake-trial').hidden = !capable;
   el('wake-trial').disabled = pending;
   el('wake-trial').setAttribute('aria-pressed',String(wanted));
-  el('start-trial').disabled = pending;
+  el('start-trial').disabled = pending && !(state.trial && !state.trial.reason);
+  el('silk-trial').disabled = pending;
   say('wake-trial',wanted ? 'Rilascia schermo' : 'Tieni acceso');
   if (text) say('trial-lock',text);
   el('wake').hidden = !capable;
@@ -103,6 +106,7 @@ el('remove').onclick = () => {
 el('keep').onclick = () => openSheet('options');
 
 function reset() {
+  silk.stop();
   revision++;
   active = false;
   board.show(false);
@@ -116,6 +120,7 @@ function reset() {
 
 el('erase').onclick = async () => {
   el('erase').disabled = true;
+  if (state.trial && !state.trial.reason) tick('stop');
   const cleared = record.remove();
   const personalCleared = board.clear();
   const removed = await forgetOffline();
@@ -149,9 +154,16 @@ for (const button of document.querySelectorAll('[data-minutes]')) {
 function tick(reason = '') {
   const now = Date.now();
   if (state.trial && !state.trial.reason) {
-    state.trial = observe(state.trial, now, reason);
+    const fault = reason || (state.trial.silk ? silk.problem() : '');
+    state.trial = observe(state.trial, now, fault);
     if (state.trial.reason || now - lastSaved >= 15000) save();
+    if (state.trial.silk && !document.hidden) {
+      if (state.trial.reason === 'blocked') notice('Traccia non avviata. Apri Esito prova.');
+      if (state.trial.reason === 'media') notice('Traccia interrotta. Apri Esito prova.');
+      if (state.trial.reason === 'complete') notice('Prova Silk conclusa. Traccia fermata.');
+    }
   }
+  if (!state.trial || state.trial.reason) silk.stop();
   board.tick(now);
   paint(state, now);
 }
@@ -161,17 +173,22 @@ el('trial').onclick = () => {
   showHistory(state.history);
   tick();
 };
-el('start-trial').onclick = () => {
+function runTrial(useSilk) {
+  if (!active || document.hidden) return;
   if (state.trial && !state.trial.reason) {
-    tick('stop');
-  } else {
-    if (state.trial) state.history = [state.trial,...(state.history || [])].slice(0,4);
-    state.trial = start(Date.now(), Number(el('length').value),wakeState);
-    save();
-    tick();
-    closeSheet();
+    if (!useSilk) tick('stop');
+    return;
   }
-};
+  if (state.trial) state.history = [state.trial,...(state.history || [])].slice(0,4);
+  state.trial = start(Date.now(),Number(el('length').value),wakeState,useSilk);
+  // A media session only starts from this explicit button, never from saved state.
+  if (useSilk) silk.begin();
+  save();
+  tick();
+  if (!state.trial.reason) closeSheet();
+}
+el('start-trial').onclick = () => runTrial(false);
+el('silk-trial').onclick = () => runTrial(true);
 
 function interaction(event) {
   if (!event.isTrusted || !state.trial || state.trial.reason || state.trial.touched) return;

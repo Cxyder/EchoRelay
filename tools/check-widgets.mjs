@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { fits, sample, server } from './panel-browser.mjs';
 import { encode, reading } from '../docs/panel/limits.js';
+import { checkSilk, checkSilkSize } from './silk-browser.mjs';
 import { catalog } from '../docs/panel/config.js';
 
 await mkdir('artifacts',{recursive:true});
@@ -236,7 +237,9 @@ async function durationTest() {
 }
 
 try {
-  const cases = [configure, durationTest, dictationTest, ...[[960,600],[1280,800],[800,480],[390,844],[320,568]]
+  const cases = [configure, durationTest, dictationTest,
+    () => checkSilk(browser,host.url), () => checkSilkSize(browser,host.url,320,568),
+    () => checkSilkSize(browser,host.url,800,480), ...[[960,600],[1280,800],[800,480],[390,844],[320,568]]
     .map(([w,h]) => () => weatherAndLimits(w,h))];
   const errors = [];
   for (let i=0;i<cases.length;i+=3) {

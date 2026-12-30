@@ -271,3 +271,21 @@
   .tile[data-type=weather] .metric-sub { font-size:.72rem; }
   .tile[data-type=weather] { grid-template-columns:30% minmax(0,1fr); }
 }
+#trial-choices { margin-top:.4rem; }
+#reading { padding-bottom:.6rem; }
+#reading #elapsed { color:var(--mint); font-weight:500; letter-spacing:-.03em; }
+#sheet #details, #sheet #trial-advice { font-size:.94rem; }
+#sheet #wake-trial[aria-pressed=true], #trial.silk-active { border-color:var(--mint); color:var(--mint); }
+#silk-hint { grid-column:1/-1; margin-top:.55rem; padding-top:.85rem; border-top:1px solid var(--line); }
+#silk-hint h3 { font-weight:600; }
+#sheet #silk-help { font-size:.96rem; }
+#trial-actions { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin:.1rem 0 1rem; }
+#trial-actions.running { grid-template-columns:1fr; }
+#sheet #trial-actions button { padding:.7rem .36rem; margin-bottom:0; }
+#sheet #trial-actions #silk-trial { border-color:var(--mint); color:var(--mint); }
+#trial.silk-active { font-variant-numeric:tabular-nums; }
+#trial.silk-active svg { display:none; }
+#trial.silk-active span { margin-left:0; }
+@media (max-width:355px) {
+  #sheet #trial-actions button { font-size:.92rem; }
+}
