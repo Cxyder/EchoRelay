@@ -95,7 +95,7 @@ el('keep-silk').onclick = () => {
 el('silk-resume').onclick = continuous.retry;
 el('silk-quick').onclick = () => {
   const phase = continuous.state().phase;
-  if (phase === 'blocked' || phase === 'paused') continuous.retry();
+  if (phase === 'blocked' || phase === 'paused' || phase === 'away') continuous.retry();
   else openSettings();
 };
 

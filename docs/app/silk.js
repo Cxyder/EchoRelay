@@ -23,7 +23,7 @@ export function foregroundAudio(interrupt) {
     if (!current) return;
     session = null;
     const { audio, source } = current;
-    audio.onpause = audio.onended = audio.onerror = null;
+    audio.onplaying = audio.onpause = audio.onended = audio.onerror = null;
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -38,11 +38,14 @@ export function foregroundAudio(interrupt) {
       const audio = document.createElement('audio');
       audio.loop = true;
       const source = URL.createObjectURL(new Blob([silentWave()],{type:'audio/wav'}));
-      const current = {audio,source,position:0,advanced:performance.now(),started:false};
+      const current = {audio,source,position:0,advanced:performance.now(),began:false,started:false};
       session = current;
+      // The OS can pause playback before the first one-second progress sample.
+      // Keep that distinct from a refusal to start in the first place.
+      audio.onplaying = () => { current.began = true; };
       const fail = () => {
         if (session !== current) return;
-        interrupt(document.hidden ? 'hidden' : current.started ? 'media' : 'blocked');
+        interrupt(document.hidden ? 'hidden' : (current.began || current.started) ? 'media' : 'blocked');
       };
       audio.onpause = audio.onended = audio.onerror = fail;
       audio.src = source;
@@ -57,8 +60,9 @@ export function foregroundAudio(interrupt) {
     if (!session) return 'blocked';
     const {audio} = session;
     const now = performance.now();
-    const bad = session.started ? 'media' : 'blocked';
-    if (audio.error || audio.ended || (session.started && audio.paused)) return bad;
+    const played = session.began || session.started;
+    const bad = played ? 'media' : 'blocked';
+    if (audio.error || audio.ended || (played && audio.paused)) return bad;
     if (!audio.paused && audio.currentTime !== session.position) {
       session.started = true;
       session.advanced = now;

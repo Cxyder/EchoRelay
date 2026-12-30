@@ -29,6 +29,11 @@ export async function continuousTest(browser,url) {
   assert.equal(await toggle.getAttribute('aria-checked'),'false');
   await screenshot('switch-off');
   await toggle.focus();
+  assert.ok(await page.evaluate(()=>{
+    const header = document.querySelector('#sheet header').getBoundingClientRect();
+    const box = document.querySelector('#keep-silk').getBoundingClientRect();
+    return box.top >= header.bottom+6;
+  }),'The keyboard focus ring must clear the sticky header.');
   await page.keyboard.press('Space');
   await playing(page);
   assert.equal(await toggle.getAttribute('aria-checked'),'true');
@@ -181,4 +186,52 @@ export async function continuousSize(browser,url,width,height) {
   await wait('silk-quick-label','Riprendi Silk');
   await fits(page);
   await close();
+}
+
+export async function degradedContinuousTest(browser,url) {
+  const {page,tap,wait,close,screenshot}=await sample(browser,url,800,480,'silk-limited');
+  await tap('start');
+  await tap('settings');
+  await tap('keep-silk');
+  await playing(page);
+  await wait('silk-status','gestito dal dispositivo');
+  assert.equal(await page.locator('#silk-unsaved').isVisible(),true);
+  await screenshot('switch-temporary');
+  await tap('keep-silk');
+  await still(page);
+  await close();
+  console.log('Verified explicit session-only mode without storage or a wake lock.');
+}
+
+export async function interruptedStart(browser,url) {
+  const {page,tap,wait,close}=await sample(browser,url,960,600,'silk');
+  await tap('start');
+  await wait('storage-label','offline pronta');
+  await tap('settings');
+  await page.evaluate(()=>{
+    // Pause on the first playing event, before the next timer callback.
+    document.addEventListener('playing',event=>event.target.pause(),{capture:true,once:true});
+    window.late=[];
+    navigator.wakeLock.request=()=>new Promise(resolve=>{
+      const lock=new EventTarget();
+      lock.released=false;
+      lock.release=async ()=>{lock.released=true;lock.dispatchEvent(new Event('release'));};
+      window.late.push({lock,finish:()=>resolve(lock)});
+    });
+  });
+  await tap('keep-silk');
+  await wait('silk-status','Riproduzione interrotta');
+  await still(page);
+  await tap('silk-resume');
+  await playing(page);
+  await page.evaluate(()=>window.late[1].finish());
+  await wait('silk-status','Schermo acceso.');
+  await page.evaluate(()=>window.late[0].finish());
+  await page.waitForFunction(()=>window.late[0].lock.released);
+  assert.equal(await page.evaluate(()=>window.late[1].lock.released),false);
+  await tap('keep-silk');
+  await still(page);
+  assert.equal(await page.evaluate(()=>window.late.every(entry=>entry.lock.released)),true);
+  await close();
+  console.log('Verified immediate pause, late screen-lock resolution and independent release after restart.');
 }

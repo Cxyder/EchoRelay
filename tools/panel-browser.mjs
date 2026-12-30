@@ -35,7 +35,7 @@ export async function sample(browser, url, width, height, mode = 'normal') {
     viewport: {width, height}, timezoneId: 'Europe/Rome', locale: 'it-IT', hasTouch: true,
   });
   ctx.on('request', request => {
-    if (mode === 'silk' && request.resourceType()==='media' && request.method()==='GET' &&
+    if ((mode === 'silk' || mode === 'silk-limited') && request.resourceType()==='media' && request.method()==='GET' &&
         request.url().startsWith('blob:'+new URL(url).origin+'/')) return;
     if (mode === 'weather' && request.method() === 'GET' &&
         ['https://geocoding-api.open-meteo.com','https://api.open-meteo.com'].includes(new URL(request.url()).origin)) return;
@@ -62,7 +62,7 @@ export async function sample(browser, url, width, height, mode = 'normal') {
       if (event === 'beforeinstallprompt' && test !== 'offer') return;
       return real.call(window, event, listener, options);
     };
-    if (test === 'limited') {
+    if (test === 'limited' || test === 'silk-limited') {
       mock(navigator,'serviceWorker',undefined);
       mock(navigator,'wakeLock',undefined);
       mock(document,'fullscreenEnabled',false);

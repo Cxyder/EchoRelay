@@ -76,5 +76,9 @@ export function continuousSilk({preference, wake, notify, visible, player = fore
       notify();
     }
   }
-  return {state, set, restore, suspend, resume, retry:begin, tick};
+  function retry() {
+    if (phase === 'away') resume();
+    else if (phase === 'blocked' || phase === 'paused') begin();
+  }
+  return {state, set, restore, suspend, resume, retry, tick};
 }
